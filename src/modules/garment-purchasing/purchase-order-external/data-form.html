@@ -6,7 +6,7 @@
                 if.one-way="context.hasCancel">Kembali</button>
             <button class="btn btn-primary" click.delegate="context.edit($event)"
                 if.one-way="context.hasEdit">Ubah</button>
-            <button class="btn btn-success" click.delegate="context.save($event)"
+            <button type = "button" class="btn btn-success" click.delegate="context.save($event)"
                 if.one-way="context.hasSave">Simpan</button>
             <button class="btn btn-danger" click.delegate="context.delete($event)"
                 if.one-way="context.hasDelete">Hapus</button>
