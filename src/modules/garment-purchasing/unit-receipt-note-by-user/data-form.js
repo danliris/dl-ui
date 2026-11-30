@@ -463,9 +463,7 @@ export class DataForm {
 
                     _item.PricePerDealUnit = fulfillment.pricePerDealUnit;
 
-                    _item.Conversion = null;
-                    
-                    _item.ConversionMissing = true;
+                    _item.Conversion = fulfillment.conversion;
 
                     _item.SmallUom = fulfillment.smallUom;
 
