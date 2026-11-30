@@ -34,30 +34,6 @@ export class Create {
     save() {
         if (this.isSaving) return;
 
-        if (this.data.URNType === 'PEMBELIAN') {
-            var items = this.data.Items || [];
-
-            var conversionLoading = items.some(item =>
-                item.ConversionLoading === true
-            );
-
-            if (conversionLoading) {
-                alert('Mohon tunggu, sistem sedang mengambil Master Satuan Konversi.');
-                return;
-            }
-
-            var missingItems = items.filter(item =>
-                item.ConversionMissing === true ||
-                !Number.isFinite(Number(item.Conversion)) ||
-                Number(item.Conversion) <= 0
-            );
-
-            if (missingItems.length > 0) {
-                alert(`Master Konversi Satuan Belum Dibuat untuk ${missingItems.length} barang. Daftarkan dulu di menu Master Konversi Satuan.`);
-                return;
-            }
-        }
-
         this.isSaving = true;
 
         this.data.ReceiptDate = new Date(
