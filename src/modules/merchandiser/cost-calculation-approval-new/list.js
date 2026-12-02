@@ -90,6 +90,7 @@ export class List {
                 this.filter = {
                     // IsApprovedMkt: true,                    
                     IsApprovedMD: true,
+                    IsPosted: true,
                     IsApprovedIE: false
                 };
                 break;

@@ -87,8 +87,9 @@ export class List {
                 break;
             case "ie":
                 this.filter = {
-                    // IsApprovedMkt: true,                    
+                    // IsApprovedMkt: true,
                     IsApprovedMD: true,
+                    IsPosted: true,
                     IsApprovedIE: false
                 };
                 break;
