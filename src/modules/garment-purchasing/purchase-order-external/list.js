@@ -24,7 +24,7 @@ export class List {
 
 
 
-    context = ["Rincian", "Cetak PDF", "Cetak PDF Over Budget"]
+    context = ["Rincian", "Cetak PDF", "Cetak PDF + Buyer", "Cetak PDF Over Budget"]
 
     columns = [
         {
@@ -111,6 +111,9 @@ export class List {
             case "Cetak PDF":
                 this.service.getPdfById(data.Id);
                 break;
+            case "Cetak PDF + Buyer":
+                this.service.getPdfWithBuyerById(data.Id);
+                break;
             case "Cetak PDF Over Budget":
                 this.service.getPdfOverBudgetById(data.Id);
                     break;
@@ -121,6 +124,8 @@ export class List {
         console.log(index, name, data);
         switch (name) {
             case "Cetak PDF":
+                return data.IsPosted;
+            case "Cetak PDF + Buyer":
                 return data.IsPosted;
             case "Cetak PDF Over Budget":
                 return data.IsOverBudget && data.IsPosted;
