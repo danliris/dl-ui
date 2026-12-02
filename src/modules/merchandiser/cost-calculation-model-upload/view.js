@@ -313,6 +313,8 @@ export class View {
             .catch(error => {
               if (typeof error === 'string') {
                 alert(`Unpost dibatalkan : ${error}`);
+              }else if(typeof error === 'object' && error.Unpost) {
+                alert(`Unpost dibatalkan : ${error.Unpost}`);
               } else {
                 alert(`Error : ${error.message}`);
               }
