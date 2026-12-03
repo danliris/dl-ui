@@ -34,6 +34,7 @@ export class List {
             keyword: info.search,
             order: order,
             filter: JSON.stringify({
+                IsPosted: true,
                 IsApprovedMD: true,
                 IsApprovedPurchasing: false,
                 [`CreatedUtc >= "${startOfToday}"`]: true
