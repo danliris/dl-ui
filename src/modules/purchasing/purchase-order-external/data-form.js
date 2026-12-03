@@ -537,7 +537,7 @@ export class DataForm {
           if (useIncomeTax) {
               this.data.incomeTaxRate = incomeTaxRate;
               this.data.incomeTaxName = incomeTaxName;
-              this.data.incomeTaxBy =salesTaxGroup.incomeTaxBy ||"Supplier";
+              this.data.incomeTaxBy = salesTaxGroup.IncomeTaxBy ||"Supplier";
               this.data.incomeTax = {
                   _id: incomeTaxId,
                   name: incomeTaxName,
