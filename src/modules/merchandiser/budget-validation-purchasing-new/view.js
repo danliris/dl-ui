@@ -321,7 +321,11 @@ export class View {
                     this.list();
                 })
                 .catch(e => {
-                    if (e.statusCode === 500) {
+                    if(typeof e === 'object' && e !== null && e.Unpost) {
+                        if (confirm(`Approval dibatalkan: ${e.Unpost}`)) {
+                            this.list();
+                        }
+                    } else if (e.statusCode === 500) {
                         this.error = JSON.parse(e.message);
                     } else {
                         this.error = e;

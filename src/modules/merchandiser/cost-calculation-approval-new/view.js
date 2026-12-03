@@ -351,6 +351,11 @@ export class View {
                     })
                     .catch(e => {
                         this.error = e;
+                        if(typeof e === 'object' && e !== null && e.Unpost) {
+                             if (confirm(`Approval dibatalkan: ${e.Unpost}`)) {
+                                    this.list();
+                                }
+                        } 
                     })
             } else {
                 this.service.approve(this.approval.data)
