@@ -636,8 +636,14 @@ export class DataForm {
     }
 
      get accountSignatureLoader1() {
-            return (keyword) => accountSignatureLoader(keyword, { Position: "Manager Purchasing" }); //Username ganti dengan jabatan atau posisi dari Account Signature yang diinginkan
-        }
+            //return (keyword) => accountSignatureLoader(keyword, { Position: "Manager Purchasing" }); //Username ganti dengan jabatan atau posisi dari Account Signature yang diinginkan
+        return async (keyword) => {
+            const res1 = await accountSignatureLoader(keyword, { Position: "Manager Sourcing" });
+            const res2 = await accountSignatureLoader(keyword, { Position: "Manager Purchasing" });
+    
+            return [...res1, ...res2];
+        };
+    }
     
     ApprovedManagerView = (unit) => {
         return `${unit.UserName}`;
