@@ -27,12 +27,19 @@ export class DataForm {
         this.context = context;
         this.data = this.context.data;
         this.error = this.context.error;
+        this.isEdit = this.context.isEdit;
         this.IsApprovedUnit1 ={
             UserName: this.data.approvedUnit1By || ""
         };
         this.IsApprovedUnit2 = {
             UserName: this.data.approvedUnit2By || ""
         };
+
+        if(this.data.category && this.isEdit){
+            this.itemsColumns.options.categoryCode = this.data.category.code;
+        } else {
+            this.itemsColumns.options.categoryCode = "";
+        }
         // if(this.data.internal){
         //     this.prInternal = this.data.internal;
         // }
