@@ -51,7 +51,7 @@
         <table class="table table-bordered table-hover" border="1" id="poReport">
           <thead align="center">
             <tr>
-              <td colspan="7" align="center">KARTU STELLING</td>
+              <td colspan="8" align="center">KARTU STELLING</td>
             </tr>
             <tr>
               <td align="center">Tanggal Masuk</td>
@@ -60,17 +60,19 @@
               <td align="center">Panjang (Mtr)</td>
               <td align="center">Sisa (Mtr)</td>
               <td align="center">RO Job</td>
+              <td align="center">Asal</td>
               <td align="center">User</td>
             </tr>
           </thead>
           <tbody>
-            <tr repeat.for="item of data">
+            <tr repeat.for="item of usage">
               <td>${item.ReceiptDate}</td>
               <td>${item.Quantity}</td>
               <td>${item.ExpenditureDate}</td>
               <td>${item.QtyExpenditure}</td>
               <td>${item.Remaining}</td>
               <td>${item.RoNo}</td>
+              <td>${item.Type}</td>
               <td>${item.User}</td>
             </tr>
           </tbody>
