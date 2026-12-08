@@ -23,7 +23,7 @@ class Service extends RestService {
     return super.put(endpoint, data);
   }
   getStelling(id) {
-    var endpoint = `${serviceUri}/stelling/${id}`;
+    var endpoint = `${serviceUri}/stellingNew/${id}`;
     return super.get(endpoint);
   }
   generateExcel(args) {

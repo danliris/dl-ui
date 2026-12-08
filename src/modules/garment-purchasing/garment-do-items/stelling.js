@@ -40,7 +40,13 @@ export class Stelling {
     this.Id = id;
     this.data = await this.service.getStelling(id);
 
-    this.receipt = this.data.slice(0, 1);
+    this.receipt = this.data && this.data.Receipt
+        ? this.data.Receipt
+        : [];
+
+    this.usage = this.data && this.data.Usage
+        ? this.data.Usage
+        : [];
 
   }
 
