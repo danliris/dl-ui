@@ -224,8 +224,34 @@
             read-only.bind="readOnly || isEdit"
             show.bind="!isProcess"
             item-template="modules/garment-receipt-subcon/unit-receipt-note-by-user/template/delivery-order-item"
-            if.bind="deliveryOrder && data.URNType!='GUDANG SISA' && data.URNType!='SISA SUBCON'" >
+            if.bind="!readOnly && deliveryOrder && data.URNType!='GUDANG SISA' && data.URNType!='SISA SUBCON'" >
         </au-collection>
+
+        <div class="table-responsive" if.bind="readOnly && !isProcess && deliveryOrder && data.URNType!='GUDANG SISA' && data.URNType!='SISA SUBCON'">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th repeat.for="column of deliveryOrderItem.columns" if.bind="column.header">${column.header}</th>
+                    </tr>
+                </thead>
+                <tbody repeat.for="group of groupedItems">
+                    <tr repeat.for="item of group.rows">
+                        <td if.bind="$first" rowspan.bind="group.rows.length">${group.first.POSerialNumber}</td>
+                        <td if.bind="$first" rowspan.bind="group.rows.length">${group.first.Product.Code} - ${group.first.Product.Name}</td>
+                        <td if.bind="$first" rowspan.bind="group.rows.length">${group.first.RONoMaster}</td>
+                        <td if.bind="$first" rowspan.bind="group.rows.length">${group.first.Storage.name}</td>
+                        <td if.bind="$first" rowspan.bind="group.rows.length">${formatNumber(group.first.DOQuantity)}</td>
+                        <td>${formatNumber(item.ReceiptQuantity)}</td>
+                        <td>${item.Uom.Unit}</td>
+                        <td>${item.Conversion}</td>
+                        <td>${formatNumber(item.SmallQuantity)}</td>
+                        <td>${item.SmallUom.Unit}</td>
+                        <td>${item.Product.Remark}</td>
+                        <td>${item.DesignColor}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
         <au-collection 
             items.bind="data.DRItems" 
