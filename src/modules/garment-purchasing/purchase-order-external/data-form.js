@@ -149,13 +149,28 @@ export class DataForm {
             this.updateOverBudgetStatus();
         }
 
-        var originalOnRemove = this.items.onRemove;
-        var self = this;
-        this.items.onRemove = function () {
-            originalOnRemove.call(this);
-            self.updateOverBudgetStatus();
-        };
+    var originalOnRemove = this.items.onRemove;
+    var self = this;
+    this.items.onRemove = function () {
+        var winX = window.pageXOffset;
+        var winY = window.pageYOffset;
+        var docHeight = document.documentElement.scrollHeight;
 
+    // tahan tinggi halaman supaya tidak mengecil saat tabel dibangun ulang
+    var prevMin = document.body.style.minHeight;
+    document.body.style.minHeight = docHeight + 'px';
+
+    originalOnRemove.call(this);
+    self.updateOverBudgetStatus();
+
+    var restore = function () { window.scrollTo(winX, winY); };
+    [0, 100, 300, 600, 1000, 1500].forEach(function (ms) {
+        setTimeout(restore, ms);
+    });
+
+    // lepas penahan tinggi setelah selesai
+    setTimeout(function () { document.body.style.minHeight = prevMin; }, 2000);
+};
         if (this.data.TermOfPaymentD365) {
         this.top = {
             Code: this.data.TermOfPaymentD365,
