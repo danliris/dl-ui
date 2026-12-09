@@ -29,7 +29,9 @@ export class PurchaseRequestItem {
 
     this.isPostedQuery = {
     "Active": true,
-    [`CategoryCode == "${this.categoryCode}"`]: true
+    [`CategoryCode == "${this.categoryCode}"`]: true,
+    ['ManufactureType != NULL']: true,
+    ['OriginType != NULL']: true
   };
 
   }

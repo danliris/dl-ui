@@ -134,14 +134,16 @@ export class View {
     
     this.data.ConfirmPriceWithRate =
       this.data.ConfirmPrice * this.data.Rate.Value;
-      this.data.ConfirmPriceWithRate=this.data.ConfirmPriceWithRate.toLocaleString('en-EN', { minimumFractionDigits: 2});
-    let CM_Price = 0;
-    if (this.data.CostCalculationGarment_Materials) {
-      this.data.CostCalculationGarment_Materials.forEach(item => {
-        CM_Price += Number(item.CM_Price);
-      });
-    }
-    
+    this.data.ConfirmPriceWithRate=this.data.ConfirmPriceWithRate.toLocaleString('en-EN', { minimumFractionDigits: 2});
+    // let CM_Price = 0;
+    // if (this.data.CostCalculationGarment_Materials) {
+    //   this.data.CostCalculationGarment_Materials.forEach(item => {
+    //     CM_Price += Number(item.CM_Price);
+    //   });
+    // }
+    let CM_Price = (this.data.CostCalculationGarment_Materials || [])
+      .filter(item => (item.Category.Name === 'FABRIC' || item.Category.name === 'FABRIC') && item.isFabricCM)
+      .reduce((total, item) => total + Number(item.CM_Price || 0), 0);
     this.CM_Price = ((CM_Price  * 1.05) / this.data.Rate.Value) + _confirmPrice;
     this.CM_Price = US + this.CM_Price.toLocaleString('en-EN', { minimumFractionDigits: 2});
 
