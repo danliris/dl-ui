@@ -309,6 +309,7 @@ export class DataForm {
           Items.Batch = item.Batch;
           Items.BatchView = item.Batch? moment.parseZone(item.Batch).utcOffset(7).format("YYYY-MM-DD"): null;
           Items.LocationCode = item.LocationCode;
+          Items.DOItemId = item.DOItemsId;
           this.data.Items.push(Items);
         }
       }
