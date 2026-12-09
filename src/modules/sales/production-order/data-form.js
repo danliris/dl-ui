@@ -13,6 +13,8 @@ var FinishTypeLoader = require('../../../loader/finish-type-loader');
 var StandardTests = require('../../../loader/standard-tests-loader');
 var AccountLoader = require('../../../loader/account-loader');
 var CurrencyLoader = require('../../../loader/currency-loader');
+var ProductD365Loader = require('../../../loader/product-d365-loader');
+
 @inject(BindingEngine, Element, Service)
 export class DataForm {
   @bindable readOnly = false;
@@ -27,7 +29,7 @@ export class DataForm {
   @bindable UOmUnit;
   @bindable Price;
   @bindable material;
-
+@bindable ProductD365;
 
   POTypes = [' ', 'SALES', 'UNIT']
 
@@ -105,6 +107,11 @@ export class DataForm {
         Buyer: this.data.Buyer
       };
 
+      this.ProductD365 = {
+           ProductNumber: this.data.ProductD365.ProductNumber,
+           ProductName: this.data.ProductD365.ProductName
+      };
+      this.material = this.data.MaterialFinish;
       this.account = {
         username: this.data.Account.UserName,
         profile: {
@@ -140,6 +147,9 @@ export class DataForm {
     return FinishingPrintingSalesContractLoader;
   }
 
+  get productD365Loader() {
+    return ProductD365Loader;
+  }
   @computedFrom("data.Id")
   get isEdit() {
     return ((this.data ? this.data.Id : "") || '').toString() != '';
@@ -291,11 +301,16 @@ export class DataForm {
       this.data.Buyer = this.data.FinishingPrintingSalesContract.Buyer;
 
       if (newVal.SalesContractNo != null && !newVal.SalesContractNo.includes("SO")) {
+         var splitValue = this.data.FinishingPrintingSalesContract.Description.split(";;;");
+         console.log(splitValue);
         this.data.ProductTextile = this.data.FinishingPrintingSalesContract.ProductTextile;
         this.OrderType = this.data.FinishingPrintingSalesContract.OrderType;
         this.data.Material = this.data.FinishingPrintingSalesContract.Material;
         this.Material = this.data.Material;
-        this.material = "";
+        //this.material = splitValue[0] || "";
+        this.data.MaterialFinish = splitValue[0] || "";
+
+        console.log(this.data.MaterialFinish);
         this.data.Currency = {};
         this.data.Price = 0;
         this.data.YarnMaterial = this.data.FinishingPrintingSalesContract.YarnMaterial;
@@ -346,7 +361,7 @@ export class DataForm {
           //split value from description
           var splitValue = this.data.FinishingPrintingSalesContract.Description.split(";;;");
           this.material = splitValue[0] || "";
-
+          console.log(this.material);
           // get data currency from core base on D365 currency Code
           if (splitValue[1] != "" || splitValue[1] != undefined) {
             await CurrencyLoader("", { Code: splitValue[1] }).then((res) => {
@@ -355,6 +370,7 @@ export class DataForm {
               }
             });
           }
+          this.data.MaterialFinish = splitValue[0] || "";
           // get data price from description
           this.data.Price = parseFloat(splitValue[2]) || 0;
         }
@@ -487,6 +503,27 @@ export class DataForm {
       // }
     }
   }
+
+ async ProductD365Changed(newVal,oldVal) {
+  if (newVal) {
+
+    this.data.ProductD365= newVal;
+
+    this.data.ProductNumber = newVal.ProductNumber;
+    this.data.ProductName = newVal.ProductName;
+
+  }else{
+    this.data.ProductD365 = null;
+    this.data.ProductNumber = null;
+    this.data.ProductName = null;
+
+  }
+    var selectedProduct = this.ProductD365;
+    if (selectedProduct) {
+      this.data.ProductNumber = selectedProduct.ProductNumber;
+      this.data.ProductName = selectedProduct.ProductName;
+    }
+  }
   // NEW CODE
 
   get addLamp() {
@@ -587,6 +624,10 @@ export class DataForm {
   text = (data) => {
     return `${data.profile.firstname} - ${data.profile.lastname}`
   }
+
+ product = (data) => {
+    return `${data.ProductNumber} - ${data.ProductName}`
+  } 
 
   @bindable imageUpload;
   @bindable imageSrc;
