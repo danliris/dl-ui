@@ -114,6 +114,32 @@ export class DataForm {
     return (this.data.Id || "").toString() != "";
   }
 
+  @computedFrom("data.Items")
+  get groupedItems() {
+    const groups = [];
+    const map = {};
+    (this.data.Items || []).forEach((item, index) => {
+      const key = item.DOItemId ? `${item.DOItemId}` : `row-${index}`;
+      if (!map[key]) {
+        map[key] = { first: item, rows: [] };
+        groups.push(map[key]);
+      }
+      map[key].rows.push(item);
+    });
+    return groups;
+  }
+
+  formatNumber(value) {
+    return parseFloat(value || 0).toLocaleString("en-EN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+
+  smallQuantity(item) {
+    return this.formatNumber(item.ReceiptQuantity * item.Conversion);
+  }
+
   @computedFrom("data.Supplier", "data.Unit")
   get filter() {
     var filter = {};
