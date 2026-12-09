@@ -53,11 +53,14 @@
             </au-autocomplete>
           </div>
 
+         
+
           <div class="col-sm-10" style="padding-left:18%">
             <au-textbox value.bind="data.ProcessType.Unit" label="Unit" if.bind="data.ProcessType.Id"
               read-only.bind="true">
             </au-textbox>
           </div>
+          
 
           <div class="col-sm-10" style="padding-left:18%">
             <au-textbox value.bind="data.ProcessType.SPPCode" label="Kode SPP" if.bind="data.ProcessType.Id"
@@ -85,7 +88,16 @@
             </au-autocomplete>
           </div> -->
 
-          <div class="col-sm-10" style="padding-left:18%">
+           <div class="col-sm-10" style="padding-left:18%">
+            <au-autocomplete value.bind="ProductD365" label="Material Bahan Baku" error.bind="error.Product"
+              read-only.bind="readOnly" loader.bind="productD365Loader" placeholder="cari nomor sales kontrak "
+              text.bind="product" if.bind="nameCheck">
+            </au-autocomplete>
+
+          </div>
+
+          
+          <!-- <div class="col-sm-10" style="padding-left:18%">
             <au-autocomplete loader.bind="materialLoader" value.bind="data.Material" label="Material"
               error.bind="error.Material" text="Name" query.bind="materialQuery" read-only.bind="(readOnly)">
             </au-autocomplete>
@@ -96,7 +108,8 @@
               label="Konstruksi Material" error.bind="error.MaterialConstruction" read-only.bind="(readOnly)"
               text="Name">
             </au-autocomplete>
-          </div>
+          </div> -->
+          
 
           <div class="col-sm-10" style="padding-left:18%">
             <au-autocomplete value.bind="data.ProductTextile" label="Nama Barang" error.bind="error.ProductTextile"
@@ -122,8 +135,8 @@
               error.bind="error.YarnMaterial" text="Name" read-only.bind="(readOnly)" if.bind="!nameCheck">
             </au-autocomplete>
           </div> -->
-
-          <div class="col-sm-10" style="padding-left:18%">
+          
+          <!-- <div class="col-sm-10" style="padding-left:18%">
             <au-autocomplete loader.bind="yarnmaterialLoader" value.bind="data.YarnMaterial"
               label="Nomor Benang Material" error.bind="error.YarnMaterial" text="Name" read-only.bind="(readOnly)">
             </au-autocomplete>
@@ -131,7 +144,8 @@
 
           <textbox label="Lebar Material" value.bind="data.MaterialWidth" error.bind="error.MaterialWidth"
             read-only.bind="(readOnly)">
-          </textbox>
+          </textbox> -->
+          
 
           <div class="row">
             <div class="col-sm-4" style="padding-left:20%">
@@ -179,7 +193,8 @@
           <textbox label="Asal Material" value.bind="data.MaterialOrigin" error.bind="error.MaterialOrigin"
             read-only.bind="(readOnly)"></textbox>
 
-          <!-- <textbox label="Lebar Finish" value.bind="data.FinishWidth" error.bind="error.FinishWidth" read-only="true" if.bind="nameCheck">
+          <!-- <textbox label="Lebar Finish" value.bind="data.FinishWidth" error.bind="error.FinishWidth" read-only="true"
+            if.bind="nameCheck">
           </textbox> -->
 
           <!-- <textbox label="Lebar Finish" value.bind="data.FinishWidth" error.bind="error.FinishWidth" read-only.bind="(readOnly)" if.bind="!nameCheck">
