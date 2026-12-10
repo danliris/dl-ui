@@ -44,7 +44,7 @@
                             text.bind="uomView"
                             placeholder="cari satuan" 
                             key="unit"
-                            read-only.bind="options.readOnly"
+                            read-only.bind="true"
                             options.bind="controlOptions">
                         </au-autocomplete>                   
                     </td>
@@ -52,7 +52,7 @@
                         <au-numeric 
                             value.bind="data.conversion" 
                             error.bind="error.conversion"
-                            read-only.bind="options.readOnly" 
+                            read-only.bind="true" 
                             change.delegate="conversionChanged($event)"
                             options.bind="controlOptions">
                         </au-numeric>
