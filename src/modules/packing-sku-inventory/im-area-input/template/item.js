@@ -67,6 +67,9 @@ export class CartItem {
             this.selectedProductionOrder.ProductTextile.Nama = this.data.productTextile.name;
             this.selectedProductionOrder.ProductTextile.Id = this.data.productTextile.id;
             this.selectedProductionOrder.ProductTextile.Code = this.data.productTextile.code;
+
+            
+            this.selectedProductionOrder.MaterialFinish = this.data.MaterialFinish;
         }
     }
 
@@ -83,7 +86,7 @@ export class CartItem {
 
     @bindable selectedProductionOrder;
     selectedProductionOrderChanged(newValue, oldValue) {
-
+        console.log(this.selectedProductionOrder);
         if (this.selectedProductionOrder && this.selectedProductionOrder.Id) {
             this.data.productionOrder = {};
             this.data.productionOrder.id = this.selectedProductionOrder.Id;
@@ -94,7 +97,14 @@ export class CartItem {
             if (this.selectedProductionOrder.Construction) {
                 this.data.construction = this.selectedProductionOrder.Construction;
             } else {
-                this.data.construction = `${this.selectedProductionOrder.Material.Name} / ${this.selectedProductionOrder.MaterialConstruction.Name} / ${this.selectedProductionOrder.FinishWidth} / ${this.selectedProductionOrder.YarnMaterial.Name}`
+                if (!this.selectedProductionOrder.MaterialFinish)
+                    {
+                        this.data.construction = `${this.selectedProductionOrder.Material.Name} / ${this.selectedProductionOrder.MaterialConstruction.Name} / ${this.selectedProductionOrder.FinishWidth} / ${this.selectedProductionOrder.YarnMaterial.Name}`
+
+                    }else{
+                        this.data.construction = this.selectedProductionOrder.MaterialFinish;
+                    }
+                
             }
             this.data.material = {};
             this.data.material.id = this.selectedProductionOrder.Material.Id;
