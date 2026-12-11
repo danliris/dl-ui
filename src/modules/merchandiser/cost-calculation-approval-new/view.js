@@ -211,13 +211,15 @@ export class View {
         this.data.ConfirmPriceWithRate =
             this.data.ConfirmPrice * this.data.Rate.Value;
         this.data.ConfirmPriceWithRate = this.data.ConfirmPriceWithRate.toLocaleString('en-EN', { minimumFractionDigits: 4 });
-        let CM_Price = 0;
-        if (this.data.CostCalculationGarment_Materials) {
-            this.data.CostCalculationGarment_Materials.forEach(item => {
-                CM_Price += Number(item.CM_Price);
-            });
-        }
-
+        // let CM_Price = 0;
+        // if (this.data.CostCalculationGarment_Materials) {
+        //     this.data.CostCalculationGarment_Materials.forEach(item => {
+        //         CM_Price += Number(item.CM_Price);
+        //     });
+        // }
+        let CM_Price = (this.data.CostCalculationGarment_Materials || [])
+            .filter(item => (item.Category.Name === 'FABRIC' || item.Category.name === 'FABRIC') && item.isFabricCM)
+            .reduce((total, item) => total + Number(item.CM_Price || 0), 0);
         let FOB_Price = this.data.ConfirmPrice;
         let CNF_Price = _confirmPrice;
         let CIF_Price = _confirmPrice;
@@ -272,7 +274,7 @@ export class View {
             this.editCallback = null;
         }
 
-        this.hasFOBRemark = this.data.CostCalculationGarment_Materials.some(m => m.isFabricCM);
+        this.hasFOBRemark = this.data.CostCalculationGarment_Materials.some(m => m.isFabricCM && (m.Category.Name === 'FABRIC' || m.Category.name === 'FABRIC'));
     
         if (this.hasFOBRemark) {
             const a = (1.05 * CM_Price / this.data.Rate.Value) - (_insurance + _freight);
