@@ -7,6 +7,9 @@ var UomLoader = require('../../../../loader/uom-loader');
 
 const resource = 'master/garmentProducts';
 const POresource = 'garment-internal-purchase-orders';
+// simpan hasil konversi supaya tidak diambil ulang saat tabel dibangun ulang
+const conversionCache = {};
+const CONVERSION_CACHE_MS = 2 * 60 * 1000;
 export class PurchaseOrderItem {
   @bindable selectedDealUom;
   @bindable price;
@@ -195,15 +198,26 @@ export class PurchaseOrderItem {
     this.data.SmallQuantity = parseFloat(parseFloat(this.data.DealQuantity) * this.data.Conversion).toFixed(2);
   }
 
-  async findConversion(big, small) {
-    var endpoint = Container.instance.get(Config).getEndpoint("core");
+    async findConversion(big, small) {
     var unitOf = (u) => (u.Unit || u.unit || '').toString().trim().toUpperCase();
+    var key = unitOf(big) + '|' + unitOf(small) + '|' + big.Id + '|' + small.Id;
+
+    var cached = conversionCache[key];
+    if (cached && (Date.now() - cached.time) < CONVERSION_CACHE_MS) {
+      return cached.value;
+    }
+
+    var endpoint = Container.instance.get(Config).getEndpoint("core");
     var result = await endpoint.find('master/uom-conversions', { keyword: unitOf(big), size: 100 });
     var list = (result && result.data) || [];
-    return list.find(c =>
+    var found = list.find(c =>
       (c.BigUomId === big.Id || (c.BigUomUnit || '').trim().toUpperCase() === unitOf(big)) &&
       (c.SmallUomId === small.Id || (c.SmallUomUnit || '').trim().toUpperCase() === unitOf(small))
     );
+ 
+    // simpan hasil supaya baris yang dibangun ulang tidak mengambil lagi
+    conversionCache[key] = { time: Date.now(), value: found };
+    return found;
   }
 
   async loadConversion() {
