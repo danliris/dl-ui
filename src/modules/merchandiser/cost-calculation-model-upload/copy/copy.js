@@ -154,7 +154,9 @@ export class Copy {
             "ValidationSampleBy",
             "ValidationSampleDate",
             "ValidationMDBy",
-            "ValidationMDDate"
+            "ValidationMDDate",
+            "MarketingName",
+            "ResponsibleName"
         ]).forEach(prop => delete this.data[prop]);
         this.data.CostCalculationGarment_Materials.forEach(ccm => {
             ccm.isCopy = true;

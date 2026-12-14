@@ -146,6 +146,7 @@ export class DataForm {
   async bind(context) {
     this.context = context;
     this.selectedBookingOrderViewModel = this.context.selectedBookingOrderViewModel;
+    this.selectedGarmentMarketingViewModel = this.context.selectedGarmentMarketingViewModel;
     this.data = this.context.data;
     this.error = this.context.error;
     this.create = this.context.create;
@@ -174,10 +175,19 @@ export class DataForm {
         ConfirmQuantity: this.data.BOQuantity,
         ComodityName: this.data.Comodity.Name,
       };
-      this.selectedGarmentMarketing = {
-        Name: this.data.MarketingName,
-        ResponsibleName: this.data.ResponsibleName,
-      };
+      if(this.isCopy){
+        if(this.selectedGarmentMarketingViewModel){
+          this.selectedGarmentMarketingViewModel.editorValue = "";
+          this.selectedGarmentMarketingViewModel._suggestions = {};
+          this.selectedGarmentMarketing = null;
+        }
+        
+      }else{
+        this.selectedGarmentMarketing = {
+          Name: this.data.MarketingName,
+          ResponsibleName: this.data.ResponsibleName,
+        };
+      }
 
       this.selectedComodity = {
         Id: this.data.Comodity.Id,
@@ -317,6 +327,8 @@ export class DataForm {
     } else {
       // this.selectedBookingOrder = null;
       this.selectedGarmentMarketing = null;
+      this.data.MarketingName = null;
+      this.data.ResponsibleName = null;
     }
   }
 

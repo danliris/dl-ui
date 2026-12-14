@@ -37,7 +37,8 @@
                 <au-textbox label="Seksi" value.bind="dataSection" read-only="true" options.bind="length4">
                 </au-textbox>
                 <au-autocomplete label="Marketing Garment" value.bind="selectedGarmentMarketing"
-                    error.bind="error.GarmentMarketing" loader.bind="garmentMarketingLoader"
+                    error.bind="error.MarketingName" loader.bind="garmentMarketingLoader"
+                    view-model.ref="selectedGarmentMarketingViewModel"
                     text.bind="garmentMarketingView" placeholder="Cari Marketing Garment" read-only.bind="readOnly"
                     options.bind="length4">
                 </au-autocomplete>
