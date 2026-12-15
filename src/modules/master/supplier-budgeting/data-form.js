@@ -62,6 +62,11 @@ export class DataForm {
         if (selectedCountry) {
             this.data.CountryCode = selectedCountry.Code;
             this.data.Country = selectedCountry.Name;
+            this.data.import = selectedCountry.Code !== "IDN";
+        }else{
+            this.data.import = false;
+            this.data.CountryCode = null;
+            this.data.Country = null;
         }
     }
     
