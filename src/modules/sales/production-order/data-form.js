@@ -357,7 +357,7 @@ export class DataForm {
           this.data.YarnMaterial = {};
           this.data.DesignMotive = {};
           //this.data.Uom = {};
-          this.data.FinishWidth = "";
+          
 
           if (this.data.Uom) {
             this.data.Uom.Unit = this.data.Uom.Unit;
@@ -383,6 +383,8 @@ export class DataForm {
             });
           }
           this.data.MaterialFinish = splitValue[0] || "";
+          var widthSeparatorIndex = this.material.lastIndexOf("-");
+          this.data.FinishWidth = widthSeparatorIndex >= 0 ? this.material.slice(widthSeparatorIndex + 1).trim() : "";
           // get data price from description
           this.data.Price = parseFloat(splitValue[2]) || 0;
         }
