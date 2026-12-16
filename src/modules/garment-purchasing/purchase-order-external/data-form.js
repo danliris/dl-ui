@@ -149,13 +149,39 @@ export class DataForm {
             this.updateOverBudgetStatus();
         }
 
-        var originalOnRemove = this.items.onRemove;
-        var self = this;
-        this.items.onRemove = function () {
-            originalOnRemove.call(this);
-            self.updateOverBudgetStatus();
-        };
+            // bungkus onRemove hanya sekali, supaya tidak bertumpuk
+        if (!this.items.onRemoveWrapped) {
+            var originalOnRemove = this.items.onRemove;
+            var self = this;
+            this.items.onRemove = function () {
+                var winX = window.pageXOffset;
+                var winY = window.pageYOffset;
+                var docHeight = document.documentElement.scrollHeight;
+                var wrapper = document.querySelector('.table-responsive');
+                var wrapLeft = wrapper ? wrapper.scrollLeft : 0;
+                var wrapTop = wrapper ? wrapper.scrollTop : 0;
 
+                // tahan tinggi halaman supaya tidak mengecil saat tabel dibangun ulang
+                var prevMin = document.body.style.minHeight;
+                document.body.style.minHeight = docHeight + 'px';
+
+                originalOnRemove.call(this);
+                self.updateOverBudgetStatus();
+
+                var restore = function () {
+                    window.scrollTo(winX, winY);
+                    var w = document.querySelector('.table-responsive');
+                    if (w) { w.scrollLeft = wrapLeft; w.scrollTop = wrapTop; }
+                };
+                [0, 100, 300, 600, 1000, 1500].forEach(function (ms) {
+                    setTimeout(restore, ms);
+                });
+
+                // lepas penahan tinggi setelah selesai
+                setTimeout(function () { document.body.style.minHeight = prevMin; }, 2000);
+            };
+            this.items.onRemoveWrapped = true;
+        }
         if (this.data.TermOfPaymentD365) {
         this.top = {
             Code: this.data.TermOfPaymentD365,
