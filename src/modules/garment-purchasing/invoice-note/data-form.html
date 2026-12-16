@@ -114,6 +114,44 @@
             options.bind="controlOptions">
         </au-textbox>
 
+                <div class="row">
+            <div class="col-md-6">
+                <h4>File Dokumen</h4>
+                <table class="table table-hover table-bordered">
+                    <thead>
+                        <th class="col-md-11">File</th>
+                        <th if.bind="!readOnly" class="col-md-1">
+                            <button type="button" click.delegate="onAddDocument()" class="btn btn-success pull-right">+</button>
+                        </th>
+                    </thead>
+                    <tbody>
+                        <tr if.bind="!data.DocumentsFileName || data.DocumentsFileName.length < 1">
+                            <td colspan="2">
+                                Tidak ada file
+                            </td>
+                        </tr>
+                        <tr if.bind="data.DocumentsFileName" repeat.for="doc of data.DocumentsFileName">
+                            <td if.bind="readOnly">
+                                <button type="button" class="btn btn-primary justify-content-center"
+                                    click.delegate="downloadDocument($index)">${doc}</button>
+                            </td>
+                            <td if.bind="!readOnly">
+                                <input if.bind="!documentsPathTemp[$index]" type="file" id="documentInput${$index}"
+                                    value.bind="documentUpload" change.delegate="documentInputChanged($index)"
+                                    accept=".pdf, .xls, .xlsx, .doc, .docx">
+                                <button type="button" if.bind="documentsPathTemp[$index]" class="btn btn-primary justify-content-center"
+                                    click.delegate="downloadDocument($index)">${doc}</button>
+                                <span class="text-danger" if.bind="error.DocumentsFile[$index]">${error.DocumentsFile[$index]}</span>
+                            </td>
+                            <td if.bind="!readOnly">
+                                <button type="button" class="btn btn-danger pull-right" click.delegate="onRemoveDocument($index)">-</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- <au-collection items.bind="data.items" errors.bind="error.items" columns.bind="itemsInfo.columns" show.bind="data.supplier  && !readOnly"
             add.bind="itemsInfo.onAdd" remove.bind="itemsInfo.onRemove" view-model.ref="ItemsCollection" remove.bind="itemsInfo.onRemove"
             read-only.bind="readOnly" options.bind="options" checkall.delegate="onClickAllDataSource($event)" item-template="modules/garment-purchasing/invoice-note/template/invoice-note-item">

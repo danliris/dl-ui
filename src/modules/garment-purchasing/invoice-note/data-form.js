@@ -65,6 +65,10 @@ export class DataForm {
         this.data = this.context.data;
         this.error = this.context.error;
         this.options.readOnly = this.readOnly;
+        
+        this.data.DocumentsFile = this.data.DocumentsFile || [];
+        this.data.DocumentsFileName = this.data.DocumentsFileName || [];
+        this.documentsPathTemp = [].concat(this.data.DocumentsPath || []);
         console.log(context);
         if(this.data.Id)
         {
@@ -403,6 +407,62 @@ export class DataForm {
             this.data.lateReason = "";
         }
         return result;
+    }
+        onAddDocument() {
+        this.data.DocumentsFile.push("");
+        this.data.DocumentsFileName.push("");
+        this.documentsPathTemp.push("");
+
+        if (!this.error.DocumentsFile) {
+            this.error.DocumentsFile = [];
+        }
+        this.error.DocumentsFile.push("");
+    }
+
+    onRemoveDocument(index) {
+        this.data.DocumentsFile.splice(index, 1);
+        this.data.DocumentsFileName.splice(index, 1);
+        this.documentsPathTemp.splice(index, 1);
+
+        if (this.error.DocumentsFile && this.error.DocumentsFile.length > index) {
+            this.error.DocumentsFile.splice(index, 1);
+        }
+    }
+
+    downloadDocument(index) {
+        const linkSource = this.data.DocumentsFile[index];
+        const downloadLink = document.createElement("a");
+        const fileName = this.data.DocumentsFileName[index];
+
+        downloadLink.href = linkSource;
+        downloadLink.download = fileName;
+        downloadLink.click();
+    }
+
+    documentInputChanged(index) {
+        let documentInput = document.getElementById('documentInput' + index);
+
+        if (documentInput.files[0]) {
+            let reader = new FileReader();
+            reader.onload = event => {
+                let base64Document = event.target.result;
+                const base64Content = base64Document.substring(base64Document.indexOf(',') + 1);
+                if (base64Content.length * 6 / 8 > 52428800) {
+                    documentInput.value = "";
+                    this.data.DocumentsFile[index] = "";
+                    this.data.DocumentsFileName[index] = "";
+                    alert("Maximum Document Size is 50 MB")
+                } else {
+                    this.data.DocumentsFile[index] = base64Document;
+                    this.data.DocumentsFileName[index] = documentInput.value.replace(/^.*[\\\/]/, '');
+
+                    if (this.error.DocumentsFile && this.error.DocumentsFile[index]) {
+                        this.error.DocumentsFile[index] = "";
+                    }
+                }
+            }
+            reader.readAsDataURL(documentInput.files[0]);
+        }
     }
 
     @computedFrom("data.items.length")
