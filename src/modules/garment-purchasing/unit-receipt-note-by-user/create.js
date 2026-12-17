@@ -42,9 +42,10 @@ export class Create {
 
         if (this.data.URNType === 'PROSES') {
             this.data.Items = [];
-
-            for (var a of this.data.DRItems) {
-                this.data.Items.push(a);
+            if (this.data.DRItems) {
+                for (var a of this.data.DRItems) {
+                    this.data.Items.push(a);
+                }
             }
         }
         else if (this.data.URNType === 'SISA SUBCON') {
