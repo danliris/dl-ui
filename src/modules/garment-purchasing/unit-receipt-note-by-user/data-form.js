@@ -127,6 +127,18 @@ export class DataForm {
                 { header: "Design/Color" },
             ],
         };
+        this.expenditureItemSisa={
+            columns: [
+                { header: "Kode Barang" },
+                { header: "Nama Barang" },
+                { header: "Keterangan Barang" },
+                { header: "PO No" },
+                { header: "RO Asal" },
+                { header: "Jumlah" },
+                { header: "Satuan" },
+                { header: "Design/Color" },
+            ],
+        };
 
     }
 
@@ -135,10 +147,21 @@ export class DataForm {
         ExpenditureDestination:"UNIT"
     };
 
-    filterUEN={
-        IsReceived:false,
-        'ExpenditureType=="SUBCON" OR ExpenditureType=="TRANSFER SUBCON"':true
-    };
+    // filterUEN={
+    //     IsReceived:false,
+    //     'ExpenditureType=="SUBCON" OR ExpenditureType=="TRANSFER SUBCON"':true
+    // };
+
+    get filterUEN() {
+        var filterUEN = {
+            IsReceived:false,
+            'ExpenditureType=="SUBCON" OR ExpenditureType=="TRANSFER SUBCON"':true
+        };
+        if(this.data.URNType == 'SISA SUBCON') {
+            filterUEN.StorageName = this.data.Storage ? this.data.Storage.name : "";
+        }
+        return filterUEN;
+    }
 
 
     @computedFrom("data.Id")
@@ -146,11 +169,30 @@ export class DataForm {
         return (this.data.Id || '').toString() != '';
     }
 
-    @computedFrom("data.Supplier", "data.Unit")
+    @computedFrom("data.Supplier", "data.Unit", "data.Storage")
     get filter() {
         var filter = {};
         if (this.data.Supplier) {
             filter.SupplierId = this.data.Supplier.Id;
+            var storageName = this.data.Storage ? this.data.Storage.name : "";
+            switch (storageName) {
+                case "GUDANG INTERLINING":
+                case "GUDANG ACCESSORIES":
+                    filter.CodeRequirment = "BP";
+                    break;
+
+                case "GUDANG BAHAN BAKU":
+                    filter.CodeRequirment = "BB";
+                    break;
+
+                case "GUDANG EMBALASE":
+                    filter.CodeRequirment = "BE";
+                    break;
+
+                default:
+                    filter.CodeRequirment = "";
+                    break;
+            }
         }
         // if (this.data.Unit) {
         //     filter.UnitId = this.data.Unit.Id;
@@ -159,11 +201,32 @@ export class DataForm {
         return filter;
     }
 
-    @computedFrom("data.Unit")
+    @computedFrom("data.Unit", "data.URNType", "data.Category")
     get filterUnit() {
         var storageFilter = {}
         if (this.data.Unit) {
             storageFilter.UnitName = this.data.Unit.Name;
+        }
+
+        if((this.data.URNType == "GUDANG SISA" || this.data.URNType == "SISA SUBCON") && this.data.Unit) {
+            if(this.data.URNType == "SISA SUBCON") {
+                storageFilter={
+                    UnitName: this.data.Unit.Name,
+                    'name != "JASA"': true
+                };
+            }else{
+                if(this.data.Category == "FABRIC") {
+                    storageFilter={
+                        UnitName: this.data.Unit.Name,
+                        'name == "GUDANG BAHAN BAKU" AND name != "JASA"': true
+                    };
+                }else if(this.data.Category == "ACCESSORIES") {
+                    storageFilter={
+                        UnitName: this.data.Unit.Name,
+                        'name != "GUDANG BAHAN BAKU" AND name != "JASA"': true
+                    };
+                }
+            }
         }
 
         return storageFilter;
@@ -207,9 +270,12 @@ export class DataForm {
         this.resetErrorDeliveryOrder();
         this.context.deliveryOrderAU.editorValue = "";
         this.data.DOId = null;
-        this.storage = null;
-        // this.data.IsStorage = false;
-        this.data.Storage = null;
+        this.data.DONo = null;
+        if (this.context.deliveryOrderAU) {
+            this.context.deliveryOrderAU.editorValue = "";
+            this.context.deliveryOrderAU._suggestions = [];
+        }
+        this.deliveryOrder = null;
     }
 
     unitChanged(newValue, oldValue) {
@@ -223,8 +289,14 @@ export class DataForm {
         }
 
         this.resetErrorDeliveryOrder();
-        this.context.deliveryOrderAU.editorValue = "";
+        if (this.context.storageViewModel) {
+            this.context.storageViewModel.editorValue = "";
+        }
+        if (this.context.deliveryOrderAU) {
+            this.context.deliveryOrderAU.editorValue = "";
+        }
         this.data.DOId = null;
+        this.data.DONo = null;
         this.storage = null;
         this.data.Storage = null;
         // this.data.IsStorage = false;
@@ -343,6 +415,8 @@ export class DataForm {
             this.supplier=null;
             this.data.UnitFrom=null;
             this.data.StorageFrom=null;
+            this.data.Items = [];
+            this.data.DRItems = [];
         }
     }
 
@@ -350,9 +424,6 @@ export class DataForm {
         this.data.URNType=newValue;
         if(this.data.URNType=="PROSES"){
             this.isProcess=true;
-            this.deliveryOrder=null;
-            this.unit=null;
-            this.storage=null;
             this.data.Storage=null;
             this.data.ReturnDate=null;
             this.data.ReturnType="";
@@ -363,7 +434,6 @@ export class DataForm {
             this.data.DRNo="";
             this.data.Article="";
             this.data.RONo="";
-            this.supplier=null;
             this.data.UnitFrom=null;
             this.data.StorageFrom=null;
             this.data.ExpenditureId=null;
@@ -372,19 +442,46 @@ export class DataForm {
             if(this.data.Items){
                 this.data.Items.splice(0);
             }
+
+            if (this.context.supplierViewModel) {
+                this.context.supplierViewModel.editorValue = "";
+                this.context.supplierViewModel._suggestions = [];
+            }
+            this.supplier = null;
+            if (this.context.unitViewModel) {
+                this.context.unitViewModel.editorValue = "";
+                this.context.unitViewModel._suggestions = [];
+            }
+            this.unit = null;
+            if (this.context.expenditureViewModel) {
+                this.context.expenditureViewModel.editorValue = "";
+                this.context.expenditureViewModel._suggestions = [];
+            }
+            this.expenditure = null;
+            if (this.context.storageViewModel) {
+            this.context.storageViewModel.editorValue = "";
+            this.context.storageViewModel._suggestions = [];
+            }
+            this.storage = null;
+            if (this.context.deliveryOrderAU) {
+                this.context.deliveryOrderAU.editorValue = "";
+                this.context.deliveryOrderAU._suggestions = [];
+            }
+            this.deliveryOrder = null;
+            if (this.context.uenViewModel) {
+                this.context.uenViewModel.editorValue = "";
+                this.context.uenViewModel._suggestions = [];
+            }
+            this.uen = null;
+            this.category=null;
+            this.resetErrorItems();
         }
         else if(this.data.URNType=="GUDANG SISA"){
             this.isProcess=false;
             this.deliveryReturn=null;
-            this.unit=null;
-            this.storage=null;
             this.data.Storage=null;
-            this.deliveryOrder=null;
             this.data.ReturnType="";
             this.data.UENNo="";
-            this.unit=null;
-            this.storage=null;
-            this.data.Storage=null;
             this.data.ReturnDate=null;
             this.data.Unit=null;
             this.data.UnitDONo="";
@@ -397,18 +494,44 @@ export class DataForm {
             if(this.data.Items){
                 this.data.Items.splice(0);
             }
+            if (this.context.supplierViewModel) {
+                this.context.supplierViewModel.editorValue = "";
+                this.context.supplierViewModel._suggestions = [];
+            }
+            this.supplier = null;
+            if (this.context.unitViewModel) {
+                this.context.unitViewModel.editorValue = "";
+                this.context.unitViewModel._suggestions = [];
+            }
+            this.unit = null;
+            if (this.context.expenditureViewModel) {
+                this.context.expenditureViewModel.editorValue = "";
+                this.context.expenditureViewModel._suggestions = [];
+            }
+            this.expenditure = null;
+            if (this.context.storageViewModel) {
+            this.context.storageViewModel.editorValue = "";
+            this.context.storageViewModel._suggestions = [];
+            }
+            this.storage = null;
+            if (this.context.deliveryOrderAU) {
+                this.context.deliveryOrderAU.editorValue = "";
+                this.context.deliveryOrderAU._suggestions = [];
+            }
+            this.deliveryOrder = null;
+            if (this.context.uenViewModel) {
+                this.context.uenViewModel.editorValue = "";
+                this.context.uenViewModel._suggestions = [];
+            }
+            this.uen = null;
+            this.category=null;
+            this.resetErrorItems();
         }
         else{
             this.isProcess=false;
             this.deliveryReturn=null;
-            this.unit=null;
-            this.storage=null;
-            this.data.Storage=null;
-            this.deliveryOrder=null;
             this.data.ReturnType="";
             this.data.UENNo="";
-            this.unit=null;
-            this.storage=null;
             this.data.Storage=null;
             this.data.ReturnDate=null;
             this.data.Unit=null;
@@ -425,6 +548,38 @@ export class DataForm {
             if(this.data.Items){
                 this.data.Items.splice(0);
             }
+            if (this.context.supplierViewModel) {
+                this.context.supplierViewModel.editorValue = "";
+                this.context.supplierViewModel._suggestions = [];
+            }
+            this.supplier = null;
+            if (this.context.unitViewModel) {
+                this.context.unitViewModel.editorValue = "";
+                this.context.unitViewModel._suggestions = [];
+            }
+            this.unit = null;
+            if (this.context.expenditureViewModel) {
+                this.context.expenditureViewModel.editorValue = "";
+                this.context.expenditureViewModel._suggestions = [];
+            }
+            this.expenditure = null;
+            if (this.context.storageViewModel) {
+            this.context.storageViewModel.editorValue = "";
+            this.context.storageViewModel._suggestions = [];
+            }
+            this.storage = null;
+            if (this.context.deliveryOrderAU) {
+                this.context.deliveryOrderAU.editorValue = "";
+                this.context.deliveryOrderAU._suggestions = [];
+            }
+            this.deliveryOrder = null;
+            if (this.context.uenViewModel) {
+                this.context.uenViewModel.editorValue = "";
+                this.context.uenViewModel._suggestions = [];
+            }
+            this.uen = null;
+            this.category=null;
+            this.resetErrorItems();
         }
     }
 
@@ -479,12 +634,10 @@ export class DataForm {
         }
         else {
             this.data.DOId = null;
+            this.data.DONo = null;
             this.data.Items = [];
         }
         this.resetErrorItems();
-        this.data.Storage = null;
-        this.storage = null;
-        // this.data.IsStorage = false;
     }
 
     storageChanged(newValue) {
@@ -492,15 +645,83 @@ export class DataForm {
         if (selectedStorage) {
             if (selectedStorage._id) {
                 this.data.Storage = selectedStorage;
+                if(this.URNType !== 'GUDANG SISA' && this.URNType !== 'SISA SUBCON'){
+                    if (this.context.deliveryOrderAU) {
+                        this.context.deliveryOrderAU.editorValue = "";
+                    }
+                    this.deliveryOrder = null;
+                    this.data.DOId = null;
+                    this.data.DONo = null;
+                    this.data.Items = [];
+                    this.resetErrorItems();
+                    this.resetErrorDeliveryOrder();
+                }
+                if(this.URNType == 'SISA SUBCON') {
+                    if (this.context.uenViewModel) {
+                        this.context.uenViewModel.editorValue = "";
+                    }
+                    this.uen = null;
+                    this.data.UENId=null;
+                    this.data.UENNo= null;
+                    if(this.data.Items){
+                        this.data.Items.splice(0);
+                    }
+                }
             }
             else {
                 this.storage = null;
                 this.data.Storage = null;
+                if(this.URNType !== 'GUDANG SISA' && this.URNType !== 'SISA SUBCON'){
+                    if (this.context.deliveryOrderAU) {
+                        this.context.deliveryOrderAU.editorValue = "";
+                    }
+                    this.deliveryOrder = null;
+                    this.data.DOId = null;
+                    this.data.DONo = null;
+                    this.data.Items = [];
+                    this.resetErrorItems();
+                    this.resetErrorDeliveryOrder();
+                }
+                if(this.URNType == 'SISA SUBCON') {
+                    if (this.context.uenViewModel) {
+                        this.context.uenViewModel.editorValue = "";
+                    }
+                    this.uen = null;
+                    this.data.UENId=null;
+                    this.data.UENNo= null;
+                    if(this.data.Items){
+                        this.data.Items.splice(0);
+                    }
+                }
+                
             }
         }
         else {
             this.storage = null;
             this.data.Storage = undefined;
+            if(this.URNType !== 'GUDANG SISA' && this.URNType !== 'SISA SUBCON'){
+                    if (this.context.deliveryOrderAU) {
+                        this.context.deliveryOrderAU.editorValue = "";
+                    }
+                    this.deliveryOrder = null;
+                    this.data.DOId = null;
+                    this.data.DONo = null;
+                    this.data.Items = [];
+                    this.resetErrorItems();
+                    this.resetErrorDeliveryOrder();
+                }
+                if(this.URNType == 'SISA SUBCON') {
+                    if (this.context.uenViewModel) {
+                        this.context.uenViewModel.editorValue = "";
+                    }
+                    this.uen = null;
+                    this.data.UENId=null;
+                    this.data.UENNo= null;
+                    if(this.data.Items){
+                        this.data.Items.splice(0);
+                    }
+                }
+
         }
     }
 
@@ -582,6 +803,7 @@ export class DataForm {
     async expenditureChanged(newValue){
         this.data.ExpenditureId=null;
         this.data.ExpenditureNo="";
+        this.unit=null;
         if(this.data.Items){
             this.data.Items.splice(0);
         }
@@ -607,7 +829,6 @@ export class DataForm {
                 var stock= await this.inventoryService.getStockById(expendItem.StockId);
                 var epoItem = await this.service.searchEPO({ filter: JSON.stringify({ PO_SerialNumber: expendItem.PONo}), Keyword:expendItem.PONo });
                 var epoItemData=epoItem.data[0];
-                console.log(epoItemData)
                 
                 item.Conversion=1;
                 item.POSerialNumber=expendItem.PONo;
@@ -635,8 +856,16 @@ export class DataForm {
         this.data.ExpenditureNo="";
         this.expenditure=null;
         this.unit=null;
+        if (this.context.expenditureViewModel) {
+            this.context.expenditureViewModel.editorValue = "";
+            this.context.expenditureViewModel._suggestions = [];
+        }
+
         if(this.data.Items){
             this.data.Items.splice(0);
+        }
+        if(this.data.DRItems){
+            this.data.DRItems.splice(0);
         }
         this.data.Category=newValue;
     }
@@ -648,7 +877,6 @@ export class DataForm {
             this.data.Items.splice(0);
         }
         if(newValue){
-            console.log(newValue)
             this.data.UENId=newValue.Id;
             this.data.UENNo= newValue.UENNo;
             var uen= await this.service.getUENById(this.data.UENId);
