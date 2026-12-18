@@ -7,7 +7,6 @@ import {
 } from "aurelia-framework";
 import { Service, CoreService, SalesService } from "./service";
 var StorageLoader = require("../../../loader/storage-loader");
-//var UnitLoader = require('../../../loader/garment-units-loader');
 var UnitSenderLoader = require("../../../loader/garment-sample-unit-loader");
 var UnitRequestLoader = require("../../../loader/garment-units-loader");
 var UnitReceiptNoteLoader = require("../../../loader/garment-unit-receipt-note-for-unit-delivery-order-loader");
@@ -39,8 +38,7 @@ export class DataForm {
   @bindable isTransferSubcon = false;
   @bindable RONoJob;
 
-  // typeUnitDeliveryOrderOptions = ['PROSES', 'TRANSFER', 'SISA', 'SUBCON', 'TRANSFER SUBCON', 'TRANSFER SAMPLE'];//, 'SAMPLE'
-  typeUnitDeliveryOrderOptions = ["PROSES", "SISA", "SUBCON", "SAMPLE"]; //, 'SAMPLE'
+  typeUnitDeliveryOrderOptions = ["PROSES", "SISA", "SUBCON", "SAMPLE"];
 
   controlOptions = {
     label: {
@@ -76,7 +74,6 @@ export class DataForm {
     };
 
     if (this.readOnly || this.isEdit) {
-      // this.RONo = this.data.RONo;
       this.items.columns = [
         "Kode Barang",
         "Nama Barang",
@@ -86,11 +83,6 @@ export class DataForm {
         "Jumlah DO",
         "Satuan",
         "Tipe Fabric",
-        // "Warna",
-        // "Rak",
-        // "Box",
-        // "Level",
-        // "Area",
       ];
 
       this.itemsFabric.columns = [
@@ -217,7 +209,6 @@ export class DataForm {
           this.data.UnitRequest = this.unitRequest;
         }
       }
-      //this.context.error.Items = [];
       this.context.error = [];
     }
   }
@@ -234,12 +225,9 @@ export class DataForm {
       };
       return this.service.searchMoreDOItems(info).then((result) => {
         let itemIds = this.data.Items.map((i) => i.DOItemsId);
-        // let colorLIst = this.data.Items.map(i => i.Colour);
-        // console.log('urn',itemIds);
         return result.data.filter(
           (data) => data && itemIds.indexOf(data.DOItemsId) < 0
         );
-        // return result.data;
       });
     };
   }
@@ -276,7 +264,6 @@ export class DataForm {
     this.RONo = null;
     this.data.Article = null;
     this.context.RONoHeaderViewModel.editorValue = "";
-    // this.context.RONoViewModel.editorValue = "";
     this.data.Items = [];
   }
 
@@ -294,7 +281,6 @@ export class DataForm {
     this.RONo = null;
     this.data.Items = [];
     this.context.RONoHeaderViewModel.editorValue = "";
-    // this.context.RONoViewModel.editorValue = "";
     this.data.Article = null;
   }
 
@@ -312,7 +298,6 @@ export class DataForm {
     this.RONo = null;
     this.data.Article = null;
     this.storage = null;
-    // this.context.RONoViewModel.editorValue = "";
     this.unitSender = null;
   }
 
@@ -328,74 +313,21 @@ export class DataForm {
     this.RONo = null;
     this.data.Article = null;
     this.context.RONoHeaderViewModel.editorValue = "";
-    // this.context.RONoViewModel.editorValue = "";
     this.RONoHeader = null;
   }
 
-  // RONoJobChanged(newValue){
-  //     if(newValue){
-  //         this.data.Article =newValue.Article;
-  //         this.data.RONo = newValue.RONo;
-  //         this.data.Items = [];
-  //         this.dataItems = [];
-  //         Promise.resolve(this.service.searchDOItems({ filter: JSON.stringify({ RONo: this.data.RONo, UnitId:this.data.UnitSender.Id, StorageId:this.data.Storage.Id ? this.data.Storage.Id : this.data.Storage._id}) }))
-  //                 .then(result => {
-  //                     if(result.data.length>0){
-  //                         for(var item of result.data){
-
-  //                             var Items = {};
-  //                             Items.DOItemsId = item.DOItemsId;
-  //                             Items.URNItemId = item.URNItemId;
-  //                             Items.URNNo = item.URNNo;
-  //                             Items.DODetailId = item.DODetailId;
-  //                             Items.URNId = item.URNId;
-  //                             Items.POItemId = item.POItemId;
-  //                             Items.EPOItemId = item.EPOItemId;
-  //                             Items.PRItemId = item.PRItemId;
-  //                             Items.RONo = item.RONo;
-  //                             Items.Article = item.Article;
-  //                             Items.POSerialNumber = item.POSerialNumber;
-  //                             Items.ProductId = item.ProductId;
-  //                             Items.ProductCode = item.ProductCode;
-  //                             Items.ProductName = item.ProductName;
-  //                             Items.ProductRemark = `${item.POSerialNumber}; ${item.Article}; ${item.RONo}; ${item.ProductRemark}`;
-  //                             Items.UomId = item.SmallUomId;
-  //                             Items.UomUnit = item.SmallUomUnit;
-  //                             Items.PricePerDealUnit = item.PricePerDealUnit;
-  //                             Items.DesignColor = item.DesignColor;
-  //                             Items.DefaultDOQuantity = parseFloat(item.RemainingQuantity.toFixed(2));
-  //                             Items.Quantity = Items.DefaultDOQuantity;
-  //                             Items.IsSave = Items.Quantity > 0;
-  //                             Items.IsDisabled = !(Items.Quantity > 0);
-
-  //                             this.dataItems.push(Items);
-  //                         }
-  //                     }
-
-  //                 });
-  //     }
-  //     else{
-  //         this.data.RONo =null;
-  //         this.data.Article =null;
-  //         this.context.RONoViewModel.editorValue = "";
-  //         this.dataItems = [];
-  //     }
-
-  // }
 
   async searchRONo() {
-    // this.data.Items = this.dataItems;
     this.data.Items = [];
     this.dataItems = [];
-    // var fInput = false;
-    // var isFabric = false;
     this.error = {};
     if (this.isTransfer) {
-      var filter = JSON.stringify({ RONo: this.RONoJob });
-      // var filter = JSON.stringify({
-      //     RO_Number: this.RONoJob,
-      //     IsApprovedKadivMD : true
-      // });
+
+        var filter = JSON.stringify({
+          RO_Number: this.RONoJob,
+          IsValidatedROMD : true,
+          IsValidatedROSample : true
+        });
 
       var info = {
         keyword: this.RONoJob,
@@ -404,12 +336,10 @@ export class DataForm {
       this.data.RONo = this.RONoJob;
       var ro = [];
       this.service
-        .getGarmentEPOByRONo(info)
-        // this.salesService.GetArticleCC(info)
+        this.salesService.GetArticleCC(info)
         .then((cc) => {
           for (var a of cc.data) {
-            // if (a.RO_Number == this.data.RONo) {
-            if (a.RONo == this.data.RONo) {
+            if (a.RO_Number == this.data.RONo) {
               ro.push(a);
               break;
             }
@@ -419,7 +349,7 @@ export class DataForm {
             this.error.Article = null;
           } else {
             this.data.Article = null;
-            this.error.Article = "Artikel tidak ditemukan.";
+            this.error.Article = "RO Belum di Approve QC";
           }
 
           this.service
@@ -475,27 +405,10 @@ export class DataForm {
                   Items.Batch = item.Batch;
                   Items.BatchView = item.Batch? moment.parseZone(item.Batch).utcOffset(7).format("YYYY-MM-DD"): null;
                   Items.LocationCode = item.LocationCode;
-                  // if(item.Colour == null || item.Colour.trim() === '')
-                  // {
-                  //     fInput = true;
-                  // }
-                  // if(item.ProductName == 'FABRIC')
-                  // {
-                  //     isFabric = true;
-                  // }
-
+                  
                   this.dataItems.push(Items);
                 }
               }
-
-              // if(fInput && isFabric)
-              // {
-              //     alert("Data Racking Belum Lengkap.");
-              //     this.data.Items = [];
-              // }else{
-              //     this.data.Items = this.dataItems;
-              // }
-
               this.data.Items = this.dataItems;
             });
         });
@@ -578,35 +491,20 @@ export class DataForm {
                 Items.Batch = item.Batch;
                 Items.BatchView = item.Batch? moment.parseZone(item.Batch).utcOffset(7).format("YYYY-MM-DD"): null;
                 Items.LocationCode = item.LocationCode;
-                // if(item.Colour == null || item.Colour.trim() === '')
-                // {
-                //     fInput = true;
-                // }
-                // if(item.ProductName == 'FABRIC')
-                // {
-                //     isFabric = true;
-                // }
 
                 this.dataItems.push(Items);
               }
             }
-
-            // if(fInput && isFabric)
-            // {
-            //     alert("Data Racking Belum Lengkap.");
-            //     this.data.Items = [];
-            // }else{
-            //     this.data.Items = this.dataItems;
-            // }
             this.data.Items = this.dataItems;
           });
       });
     } else {
-      var filter = JSON.stringify({ RONo: this.RONo });
-      // var filter = JSON.stringify({
-      //     RO_Number: this.RONo,
-      //     IsApprovedKadivMD : true
-      // });
+      
+        var filter = JSON.stringify({
+          RO_Number: this.RONo,
+          IsValidatedROMD : true,
+          IsValidatedROSample : true
+        });
 
       var info = {
         keyword: this.RONo,
@@ -615,12 +513,10 @@ export class DataForm {
       this.data.RONo = this.RONo;
       var ro = [];
       this.service
-        .getGarmentEPOByRONo(info)
-        // this.salesService.GetArticleCC(info)
+        this.salesService.GetArticleCC(info)
         .then((cc) => {
           for (var a of cc.data) {
-            // if (a.RO_Number == this.data.RONo) {
-            if (a.RONo == this.data.RONo) {
+            if (a.RO_Number == this.data.RONo) {
               ro.push(a);
               break;
             }
@@ -631,7 +527,7 @@ export class DataForm {
             this.error.Article = null;
           } else {
             this.data.Article = null;
-            this.error.Article = "Artikel tidak ditemukan.";
+            this.error.Article = "RO Belum di Approve QC";
           }
 
           this.service
@@ -687,65 +583,14 @@ export class DataForm {
                   Items.Batch = item.Batch;
                   Items.BatchView = item.Batch? moment.parseZone(item.Batch).utcOffset(7).format("YYYY-MM-DD"): null;
                   Items.LocationCode = item.LocationCode;
-                  // if(item.Colour == null || item.Colour.trim() === '')
-                  // {
-                  //     fInput = true;
-                  // }
-                  // if(item.ProductName == 'FABRIC')
-                  // {
-                  //     isFabric = true;
-                  // }
 
                   this.dataItems.push(Items);
                 }
               }
-
-              // if(fInput && isFabric)
-              // {
-              //     alert("Data Racking Belum Lengkap.");
-              //     this.data.Items = [];
-              // }else{
-              //     this.data.Items = this.dataItems;
-              // }
               this.data.Items = this.dataItems;
             });
         });
     }
-
-    // this.service.searchDOItems({ filter: JSON.stringify({ RONo: this.data.RONo, UnitId:this.data.UnitSender.Id, StorageId:this.data.Storage.Id ? this.data.Storage.Id : this.data.Storage._id}) })
-    //     .then(result=>{
-    //         if(result.data.length>0){
-    //             for(var item of result.data){
-
-    //                 var Items = {};
-    //                 Items.DOItemsId = item.DOItemsId;
-    //                 Items.URNItemId = item.URNItemId;
-    //                 Items.URNNo = item.URNNo;
-    //                 Items.DODetailId = item.DODetailId;
-    //                 Items.URNId = item.URNId;
-    //                 Items.POItemId = item.POItemId;
-    //                 Items.EPOItemId = item.EPOItemId;
-    //                 Items.PRItemId = item.PRItemId;
-    //                 Items.RONo = item.RONo;
-    //                 Items.Article = item.Article;
-    //                 Items.POSerialNumber = item.POSerialNumber;
-    //                 Items.ProductId = item.ProductId;
-    //                 Items.ProductCode = item.ProductCode;
-    //                 Items.ProductName = item.ProductName;
-    //                 Items.ProductRemark = `${item.POSerialNumber}; ${item.Article}; ${item.RONo}; ${item.ProductRemark}`;
-    //                 Items.UomId = item.SmallUomId;
-    //                 Items.UomUnit = item.SmallUomUnit;
-    //                 Items.PricePerDealUnit = item.PricePerDealUnit;
-    //                 Items.DesignColor = item.DesignColor;
-    //                 Items.DefaultDOQuantity = parseFloat(item.RemainingQuantity.toFixed(2));
-    //                 Items.Quantity = Items.DefaultDOQuantity;
-    //                 Items.IsSave = Items.Quantity > 0;
-    //                 Items.IsDisabled = !(Items.Quantity > 0);
-
-    //                 this.dataItems.push(Items);
-    //             }
-    //         }
-    //     })
 
     this.options.checkedAll = this.data.Items.filter(
       (item) => item.IsDisabled === false
@@ -756,103 +601,7 @@ export class DataForm {
     this.context.RONoHeaderViewModel.editorValue = "";
   }
 
-  // RONoChanged(newValue) {
-  //     var selectedro = newValue;
-  //     this.dataItems = [];
-  //     this.data.Items = [];
-  //     this.data.Article = this.isTransfer?this.data.Article :null;
-  //     if(this.error && this.error.Items) {
-  //         this.error.Items = [];
-  //     }
-
-  //     if (newValue == null) {
-  //         if(!this.isTransfer){
-  //             this.data.RONo = null;
-  //             this.data.Article = null;
-  //         }
-  //         this.context.RONoViewModel.editorValue = "";
-  //     }
-  //     else if (newValue) {
-  //         this.data.RONo = this.isTransfer ? this.data.RONo : selectedro.RONo;
-  //         this.data.Article = this.isTransfer? this.data.Article : selectedro.Article;
-  //         //if(this.isProses || this.isTransfer){
-  //             Promise.resolve(this.service.searchDOItems({ filter: JSON.stringify({ RONo: this.data.RONo, UnitId:this.data.UnitSender.Id, StorageId:this.data.Storage.Id ? this.data.Storage.Id : this.data.Storage._id}) }))
-  //                 .then(result => {
-  //                     if(result.data.length>0){
-  //                         for(var item of result.data){
-
-  //                             var Items = {};
-  //                             Items.DOItemsId = item.DOItemsId;
-  //                             Items.URNItemId = item.URNItemId;
-  //                             Items.URNNo = item.URNNo;
-  //                             Items.DODetailId = item.DODetailId;
-  //                             Items.URNId = item.URNId;
-  //                             Items.POItemId = item.POItemId;
-  //                             Items.EPOItemId = item.EPOItemId;
-  //                             Items.PRItemId = item.PRItemId;
-  //                             Items.RONo = item.RONo;
-  //                             Items.Article = item.Article;
-  //                             Items.POSerialNumber = item.POSerialNumber;
-  //                             Items.ProductId = item.ProductId;
-  //                             Items.ProductCode = item.ProductCode;
-  //                             Items.ProductName = item.ProductName;
-  //                             Items.ProductRemark = `${item.POSerialNumber}; ${item.Article}; ${item.RONo}; ${item.ProductRemark}`;
-  //                             Items.UomId = item.SmallUomId;
-  //                             Items.UomUnit = item.SmallUomUnit;
-  //                             Items.PricePerDealUnit = item.PricePerDealUnit;
-  //                             Items.DesignColor = item.DesignColor;
-  //                             Items.DefaultDOQuantity = parseFloat(item.RemainingQuantity.toFixed(2));
-  //                             Items.Quantity = Items.DefaultDOQuantity;
-  //                             Items.IsSave = Items.Quantity > 0;
-  //                             Items.IsDisabled = !(Items.Quantity > 0);
-
-  //                             this.dataItems.push(Items);
-  //                         }
-  //                     }
-
-  //                 });
-  //         // }
-  //         // else{
-  //         //     for (var item of selectedro.Items) {
-  //         //         var Items = {};
-  //         //         Items.URNItemId = item.Id;
-  //         //         Items.URNNo = item.URNNo;
-  //         //         Items.DODetailId = item.DODetailId;
-  //         //         Items.URNId = item.URNId;
-  //         //         Items.POItemId = item.POItemId;
-  //         //         Items.EPOItemId = item.EPOItemId;
-  //         //         Items.PRItemId = item.PRItemId;
-  //         //         Items.RONo = item.RONo;
-  //         //         Items.Article = item.Article;
-  //         //         Items.POSerialNumber = item.POSerialNumber;
-  //         //         Items.ProductId = item.ProductId;
-  //         //         Items.ProductCode = item.ProductCode;
-  //         //         Items.ProductName = item.ProductName;
-  //         //         Items.ProductRemark = `${item.POSerialNumber}; ${item.Article}; ${item.RONo}; ${item.ProductRemark}`;
-  //         //         Items.UomId = item.SmallUomId;
-  //         //         Items.UomUnit = item.SmallUomUnit;
-  //         //         Items.PricePerDealUnit = item.PricePerDealUnit;
-  //         //         Items.DesignColor = item.DesignColor;
-  //         //         Items.DefaultDOQuantity = parseFloat(((item.ReceiptCorrection*item.CorrectionConversion) - item.OrderQuantity).toFixed(2));
-  //         //         //parseFloat(((item.SmallQuantity - item.OrderQuantity)).toFixed(2));
-  //         //         Items.Quantity = Items.DefaultDOQuantity;
-  //         //         Items.IsSave = Items.Quantity > 0;
-  //         //         Items.IsDisabled = !(Items.Quantity > 0);
-
-  //         //         this.dataItems.push(Items);
-  //         //     }
-  //         //}
-
-  //     }
-
-  //     this.context.error.Items = [];
-  //     this.context.error = [];
-  //     this.RONoHeader = null;
-  //     this.context.RONoHeaderViewModel.editorValue = "";
-  // }
-
   RONoHeaderChanged(newValue) {
-    //var selectedROHeader = newValue;
     this.newProduct = {};
     if (newValue == null) {
       this.context.RONoHeaderViewModel.editorValue = "";
@@ -913,8 +662,6 @@ export class DataForm {
           this.newProduct.LocationCode = selectedROHeader.LocationCode;
         });
     }
-    // this.context.error.Items = [];
-    // this.context.error = [];
   }
 
   get unitRequestLoader() {
@@ -962,11 +709,6 @@ export class DataForm {
       "Jumlah DO Awal",
       "Satuan",
       "Tipe Fabric",
-      // "Warna",
-      // "Rak",
-      // "Box",
-      // "Level",
-      // "Area",
     ],
   };
 
@@ -990,31 +732,4 @@ export class DataForm {
       "Area",
     ],
   };
-
-  // get roLoader() {
-  //     return (keyword) => {
-  //         var filter= JSON.stringify({RONo:this.RONoJob});
-  //         var info = {
-  //           keyword: keyword,
-  //           filter: filter
-  //         };
-  //         var ro=[];
-  //         return this.service.getGarmentEPOByRONo(info)
-  //         .then((epo)=>{
-  //             for(var a of epo.data){
-  //                 if(ro.length==0){
-  //                     ro.push(a);
-  //                 }
-  //                 else{
-  //                     var dup=ro.find(b=>b.RONo==a.RONo);
-  //                     if(!dup){
-  //                         ro.push(a);
-  //                     }
-  //                 }
-  //             }
-  //             return ro;
-  //         });
-
-  //     }
-  // }
 }
