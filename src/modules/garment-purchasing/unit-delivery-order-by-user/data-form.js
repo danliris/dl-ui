@@ -351,7 +351,9 @@ export class DataForm {
             this.data.Article = null;
             this.error.Article = "RO Belum di Approve QC";
           }
-
+          if (ro.length === 0 && !this.data.Article) {
+            return;
+          }
           this.service
             .searchDOItems({
               filter: JSON.stringify({
@@ -529,7 +531,9 @@ export class DataForm {
             this.data.Article = null;
             this.error.Article = "RO Belum di Approve QC";
           }
-
+          if (ro.length === 0 && !this.data.Article) {
+            return;
+          }
           this.service
             .searchDOItems({
               filter: JSON.stringify({
