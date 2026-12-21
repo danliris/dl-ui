@@ -137,6 +137,12 @@ export class DataForm {
         this.SalesContract = await this.service.getSCbyId(this.data.FinishingPrintingSalesContract.Id);
       }
 
+      if (this.data.ProductD365.ProductName != null) {
+        this.oldMaterial = false
+      }else{
+        this.oldMaterial = true
+      }
+
     }
   }
 
