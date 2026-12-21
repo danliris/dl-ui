@@ -16,7 +16,7 @@
             </au-autocomplete>
 
           </div>
-          <textbox label="Data Material" value.bind="material" read-only.bind="true" if.bind="nameCheck"></textbox>
+          <textbox label="Data Material" value.bind="material" read-only.bind="true" if.bind="nameCheck && !oldMaterial" ></textbox>
 
           <textbox label="No. Order Produksi" value.bind="data.OrderNo" error.bind="error.orderNo"
             if.bind="data.OrderNo" read-only="true">
@@ -91,31 +91,31 @@
            <div class="col-sm-10" style="padding-left:18%">
             <au-autocomplete value.bind="ProductD365" label="Material Weaving" error.bind="error.Product"
               read-only.bind="readOnly" loader.bind="productD365Loader" placeholder="cari material weaving "
-              text.bind="product">
+              text.bind="product" if.bind="!oldMaterial">
             </au-autocomplete>
 
           </div>
 
           
-          <!-- <div class="col-sm-10" style="padding-left:18%">
+          <div class="col-sm-10" style="padding-left:18%">
             <au-autocomplete loader.bind="materialLoader" value.bind="data.Material" label="Material"
-              error.bind="error.Material" text="Name" query.bind="materialQuery" read-only.bind="(readOnly)">
+              error.bind="error.Material" text="Name" query.bind="materialQuery" read-only.bind="(readOnly)" if.bind="oldMaterial">
             </au-autocomplete>
           </div>
 
           <div class="col-sm-10" style="padding-left:18%">
             <au-autocomplete loader.bind="materialConstructionLoader" value.bind="data.MaterialConstruction"
               label="Konstruksi Material" error.bind="error.MaterialConstruction" read-only.bind="(readOnly)"
-              text="Name">
+              text="Name" if.bind="oldMaterial">
             </au-autocomplete>
-          </div> -->
+          </div>
           
 
-          <div class="col-sm-10" style="padding-left:18%">
+          <!-- <div class="col-sm-10" style="padding-left:18%">
             <au-autocomplete value.bind="data.ProductTextile" label="Nama Barang" error.bind="error.ProductTextile"
               read-only="true" text.bind="getProductTextileText" if.bind="nameCheck">
             </au-autocomplete>
-          </div>
+          </div> -->
 
           <!-- <div class="col-sm-10" style="padding-left:18%">
             <au-autocomplete value.bind="data.ProductTextile" label="Nama Barang" error.bind="error.ProductTextile" read-only="true"
@@ -124,27 +124,27 @@
             </au-autocomplete>
           </div> -->
 
-          <!-- <div class="col-sm-10" style="padding-left:18%">
+           <!-- <div class="col-sm-10" style="padding-left:18%">
             <au-autocomplete value.bind="data.YarnMaterial" label="Nomor Benang Material"
               error.bind="error.YarnMaterial" read-only="true" text="Name" if.bind="nameCheck">
             </au-autocomplete>
-          </div>
+          </div> -->
 
           <div class="col-sm-10" style="padding-left:18%">
             <au-autocomplete loader.bind="yarnmaterialLoader" value.bind="data.YarnMaterial" label="Nomor Benang Material"
-              error.bind="error.YarnMaterial" text="Name" read-only.bind="(readOnly)" if.bind="!nameCheck">
-            </au-autocomplete>
-          </div> -->
-          
-          <!-- <div class="col-sm-10" style="padding-left:18%">
-            <au-autocomplete loader.bind="yarnmaterialLoader" value.bind="data.YarnMaterial"
-              label="Nomor Benang Material" error.bind="error.YarnMaterial" text="Name" read-only.bind="(readOnly)">
+              error.bind="error.YarnMaterial" text="Name" read-only.bind="(readOnly)" if.bind="oldMaterial">
             </au-autocomplete>
           </div>
+          
+           <!-- <div class="col-sm-10" style="padding-left:18%">
+            <au-autocomplete loader.bind="yarnmaterialLoader" value.bind="data.YarnMaterial"
+              label="Nomor Benang Material" error.bind="error.YarnMaterial" text="Name" read-only.bind="(readOnly)" if.bind="oldMaterial">
+            </au-autocomplete>
+          </div> -->
 
           <textbox label="Lebar Material" value.bind="data.MaterialWidth" error.bind="error.MaterialWidth"
-            read-only.bind="(readOnly)">
-          </textbox> -->
+            read-only.bind="(readOnly)" if.bind="oldMaterial">
+          </textbox> 
           
 
           <div class="row">
