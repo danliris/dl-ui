@@ -56,6 +56,9 @@ export class DataForm {
         this.context = context;
         this.data = this.context.data;
         this.error = this.context.error;
+                this.data.DocumentsFile = this.data.DocumentsFile || [];
+        this.data.DocumentsFileName = this.data.DocumentsFileName || [];
+        this.documentsPathTemp = [].concat(this.data.DocumentsPath || []);
         this.hasCreate = true;
         if (this.data) {
             this.hasCreate = false;
@@ -324,5 +327,43 @@ export class DataForm {
         this.data.items.push({ unitReceiptNote: { no: "" } })
     };
 
-    
+        onAddDocument() {
+        this.data.DocumentsFile.push("");
+        this.data.DocumentsFileName.push("");
+        this.documentsPathTemp.push("");
+    }
+
+    onRemoveDocument(index) {
+        this.data.DocumentsFile.splice(index, 1);
+        this.data.DocumentsFileName.splice(index, 1);
+        this.documentsPathTemp.splice(index, 1);
+    }
+
+    downloadDocument(index) {
+        const link = document.createElement("a");
+        link.href = this.data.DocumentsFile[index];
+        link.download = this.data.DocumentsFileName[index];
+        link.click();
+    }
+
+    documentInputChanged(index) {
+        const input = document.getElementById('documentInput' + index);
+        const file = input.files[0];
+        if (!file) return;
+
+        if (file.size > 52428800) {
+            input.value = "";
+            this.data.DocumentsFile[index] = "";
+            this.data.DocumentsFileName[index] = "";
+            alert("Maximum Document Size is 50 MB");
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = event => {
+            this.data.DocumentsFile[index] = event.target.result;
+            this.data.DocumentsFileName[index] = file.name;
+        };
+        reader.readAsDataURL(file);
+    }
 }
