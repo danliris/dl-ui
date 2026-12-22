@@ -1,5 +1,6 @@
 import { inject, bindable, containerless, computedFrom, BindingEngine } from 'aurelia-framework'
 import { Service } from "./service";
+import FileHelper from '../../../utils/file-helper';
 var SupplierLoader = require('../../../loader/garment-supplier-loader');
 var CurrencyLoader = require('../../../loader/garment-currencies-by-date-loader');
 var IncomeTaxLoader = require('../../../loader/vat-loader');
@@ -16,6 +17,8 @@ export class DataForm {
     @bindable incomeTax;
     @bindable vatTax;
     @bindable options = { readOnly: false };
+    previewWidth = 60;
+    previewHeight = 600;
 
     controlOptions = {
         label: {
@@ -437,6 +440,9 @@ export class DataForm {
         downloadLink.href = linkSource;
         downloadLink.download = fileName;
         downloadLink.click();
+    }
+        previewDocument(index) {
+        FileHelper.previewDocument(this, this.data.DocumentsFile, this.data.DocumentsFileName, index);
     }
 
     documentInputChanged(index) {
