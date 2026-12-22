@@ -1,5 +1,6 @@
 import { inject, bindable, containerless, computedFrom, BindingEngine } from 'aurelia-framework'
 import { Service } from "./service";
+import FileHelper from '../../../utils/file-helper';
 var SupplierLoader = require('../../../loader/supplier-loader');
 var CurrencyLoader = require('../../../loader/currency-in-garment-currency-loader');
 var IncomeTaxLoader = require('../../../loader/income-tax-loader');
@@ -59,6 +60,8 @@ export class DataForm {
                 this.data.DocumentsFile = this.data.DocumentsFile || [];
         this.data.DocumentsFileName = this.data.DocumentsFileName || [];
         this.documentsPathTemp = [].concat(this.data.DocumentsPath || []);
+        this.previewWidth = 60;
+        this.previewHeight = 600;
         this.hasCreate = true;
         if (this.data) {
             this.hasCreate = false;
@@ -344,6 +347,10 @@ export class DataForm {
         link.href = this.data.DocumentsFile[index];
         link.download = this.data.DocumentsFileName[index];
         link.click();
+    }
+
+        previewDocument(index) {
+        FileHelper.previewDocument(this, this.data.DocumentsFile, this.data.DocumentsFileName, index);
     }
 
     documentInputChanged(index) {

@@ -314,6 +314,7 @@
                         <tr if.bind="data.DocumentsFileName" repeat.for="doc of data.DocumentsFileName">
                             <td if.bind="readOnly">
                                 <button type="button" class="btn btn-primary" click.delegate="downloadDocument($index)">${doc}</button>
+                                <button type="button" class="btn btn-info" click.delegate="previewDocument($index)">Preview</button>
                             </td>
                             <td if.bind="!readOnly">
                                 <input if.bind="!documentsPathTemp[$index]" type="file" id="documentInput${$index}"
@@ -332,4 +333,52 @@
         </div>
 
   </au-input-form>
+      <style>
+        #pdfPreviewModal .modal-dialog { position: relative; margin: 30px auto; width: 90%; max-width: 90%; }
+        #pdfPreviewModal .modal-content { position: relative; }
+        #pdfPreviewModal .resize-handle { position: absolute; z-index: 10; }
+        #pdfPreviewModal .resize-n { top: -3px; left: 8px; right: 8px; height: 6px; cursor: n-resize; }
+        #pdfPreviewModal .resize-s { bottom: -3px; left: 8px; right: 8px; height: 6px; cursor: s-resize; }
+        #pdfPreviewModal .resize-e { right: -3px; top: 8px; bottom: 8px; width: 6px; cursor: e-resize; }
+        #pdfPreviewModal .resize-w { left: -3px; top: 8px; bottom: 8px; width: 6px; cursor: w-resize; }
+        #pdfPreviewModal .resize-ne { top: -3px; right: -3px; width: 12px; height: 12px; cursor: ne-resize; }
+        #pdfPreviewModal .resize-nw { top: -3px; left: -3px; width: 12px; height: 12px; cursor: nw-resize; }
+        #pdfPreviewModal .resize-se { bottom: -3px; right: -3px; width: 12px; height: 12px; cursor: se-resize; }
+        #pdfPreviewModal .resize-sw { bottom: -3px; left: -3px; width: 12px; height: 12px; cursor: sw-resize; }
+        #pdfPreviewModal .preview-size-indicator { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.7); color: #fff; padding: 2px 10px; border-radius: 4px; font-size: 12px; }
+    </style>
+
+    <!-- PDF Preview Modal -->
+    <div class="modal fade" id="pdfPreviewModal" tabindex="-1" role="dialog" aria-labelledby="previewModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="resize-handle resize-n" data-direction="n"></div>
+                <div class="resize-handle resize-s" data-direction="s"></div>
+                <div class="resize-handle resize-e" data-direction="e"></div>
+                <div class="resize-handle resize-w" data-direction="w"></div>
+                <div class="resize-handle resize-ne" data-direction="ne"></div>
+                <div class="resize-handle resize-nw" data-direction="nw"></div>
+                <div class="resize-handle resize-se" data-direction="se"></div>
+                <div class="resize-handle resize-sw" data-direction="sw"></div>
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="previewModalLabel">Preview</h5>
+                    <span class="preview-size-indicator">
+                        Lebar: ${previewWidth}% | Tinggi: ${previewHeight}px
+                    </span>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <embed id="pdfEmbed" width="100%" type="application/pdf" style="display: none;" css="height: ${previewHeight}px">
+                    <div id="excelTable" style="display: none; overflow-y: auto;" css="max-height: ${previewHeight}px"></div>
+                    <img id="imagePreview" style="display: none; max-width: 100%;" css="max-height: ${previewHeight}px">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </template>
