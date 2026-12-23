@@ -29,7 +29,7 @@ export class DataForm {
   @bindable UOmUnit;
   @bindable Price;
   @bindable material;
-@bindable ProductD365;
+  @bindable ProductD365;
 
   POTypes = [' ', 'SALES', 'UNIT']
 
@@ -107,9 +107,10 @@ export class DataForm {
         Buyer: this.data.Buyer
       };
 
+      const productD365 = this.data.ProductD365 || {};
       this.ProductD365 = {
-           ProductNumber: this.data.ProductD365.ProductNumber,
-           ProductName: this.data.ProductD365.ProductName
+           ProductNumber: productD365.ProductNumber ? productD365.ProductNumber : "",
+           ProductName: productD365.ProductName ? productD365.ProductName : ""
       };
       this.material = this.data.MaterialFinish;
       this.account = {
@@ -135,7 +136,7 @@ export class DataForm {
         this.SalesContract = await this.service.getSCbyId(this.data.FinishingPrintingSalesContract.Id);
       }
 
-      if (this.data.ProductD365.ProductName != null) {
+      if (this.data.ProductD365 && this.data.ProductD365.ProductName != null) {
         this.oldMaterial = false
       }else{
         this.oldMaterial = true
@@ -307,14 +308,14 @@ export class DataForm {
       this.data.Buyer = this.data.FinishingPrintingSalesContract.Buyer;
 
       if (newVal.SalesContractNo != null && !newVal.SalesContractNo.includes("SO")) {
-         var splitValue = this.data.FinishingPrintingSalesContract.Description.split(";;;");
-         console.log(splitValue);
+         //var splitValue = this.data.FinishingPrintingSalesContract.Description.split(";;;");
+         //console.log(splitValue);
         this.data.ProductTextile = this.data.FinishingPrintingSalesContract.ProductTextile;
         this.OrderType = this.data.FinishingPrintingSalesContract.OrderType;
         this.data.Material = this.data.FinishingPrintingSalesContract.Material;
         this.Material = this.data.Material;
         //this.material = splitValue[0] || "";
-        this.data.MaterialFinish = splitValue[0] || "";
+        //this.data.MaterialFinish = splitValue[0] || "";
 
         console.log(this.data.MaterialFinish);
         this.data.Currency = {};
@@ -365,11 +366,16 @@ export class DataForm {
             //this.data.Uom.Unit = this.UOMOptions[0];
           }
           //split value from description
-          var splitValue = this.data.FinishingPrintingSalesContract.Description.split(";;;");
+          var description = this.data.FinishingPrintingSalesContract.Description;
+          if (typeof description !== "string") {
+            console.warn("Sales Contract Description is missing");
+            return;
+          }
+          var splitValue = description.split(";;;");
           this.material = splitValue[0] || "";
           console.log(this.material);
           // get data currency from core base on D365 currency Code
-          if (splitValue[1] != "" || splitValue[1] != undefined) {
+          if (splitValue[1]) {
             await CurrencyLoader("", { Code: splitValue[1] }).then((res) => {
               if (res && res.length > 0) {
                 this.data.Currency = res[0];
@@ -425,8 +431,9 @@ export class DataForm {
         }
 
       }
-      if (this.OrderType.Name) {
-        if (this.OrderType.Name.toLowerCase() == "yarn dyed") {
+      if (newValue.Name) {
+        console.log(this.OrderType);
+        if (newValue.Name.toLowerCase() == "yarn dyed") {
           this.yarndyed = true;
         }
         else {
@@ -441,7 +448,8 @@ export class DataForm {
       }
     }
     else {
-      var Unit = this.data.OrderType.Name == "YARN DYED" ? "DYEING" : newValue.Name;
+      var orderType = this.data && this.data.OrderType;
+      var Unit = orderType && (orderType.Name == "YARN DYED" ? "DYEING" : orderType.Name);
 
       //remove process type if data is create mode
       if (!this.data.Id) {
@@ -455,7 +463,7 @@ export class DataForm {
       }
       if (this.data != null) {
         if (this.data.OrderType) {
-          if ((this.data.OrderType.Unit && this.data.OrderType.Unit.toLowerCase() == "printing") || this.data.OrderType.Name.toLowerCase() == "yarn dyed") {
+          if ((this.data.OrderType.Unit && this.data.OrderType.Unit.toLowerCase() == "printing") || (this.data.OrderType.Name && this.data.OrderType.Name.toLowerCase() == "yarn dyed")) {
             this.printing = true;
           }
           else {
@@ -634,7 +642,8 @@ export class DataForm {
   }
 
  product = (data) => {
-    return `${data.ProductNumber} - ${data.ProductName}`
+    console.log(data);
+    return [data.ProductNumber, data.ProductName].filter(Boolean).join(" - ")
   } 
 
   @bindable imageUpload;
