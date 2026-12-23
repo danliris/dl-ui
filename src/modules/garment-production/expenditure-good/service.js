@@ -21,7 +21,7 @@ class Service extends RestService {
     }
 
     getFinishedGood(info) {
-        var endpoint = `${finishedGoodServiceUri}/list`;
+        var endpoint = `${finishedGoodServiceUri}/get-for-expenditure`;
         return super.list(endpoint, info);
     }
 
