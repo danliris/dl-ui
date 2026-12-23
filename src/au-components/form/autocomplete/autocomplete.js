@@ -48,8 +48,12 @@ export class Autocomplete {
   }
 
   bind() {
-    this._ignoreInputChange = true;
-    this.editorValue = this._getSuggestionText(this.value);
+    const text = this._getSuggestionText(this.value);
+    if (this.editorValue !== text) {
+      this._ignoreInputChange = true;
+      this._ignoredEditorValue = text;
+      this.editorValue = text;
+    }
     if (this.value)
       this._suggestions = [this.value];
   }
@@ -57,7 +61,8 @@ export class Autocomplete {
   editorValueChanged() {
     if (this._ignoreInputChange) {
       this._ignoreInputChange = false;
-      return;
+      if (this.editorValue === this._ignoredEditorValue)
+        return;
     }
     if (this.editorValue === "") {
       this.value = null;
@@ -106,9 +111,13 @@ export class Autocomplete {
   _selectSuggestion(suggestion) {
     this.value = suggestion;
     this._suggestions = [suggestion];
-    this._ignoreInputChange = true;
     this._index = -1;
-    this.editorValue = this._getSuggestionText(suggestion);
+    const text = this._getSuggestionText(suggestion);
+    if (this.editorValue !== text) {
+      this._ignoreInputChange = true;
+      this._ignoredEditorValue = text;
+      this.editorValue = text;
+    }
     if (this.value) {
       // dispatchCustomEvent("change", this.component, this.value);
       this._hideSuggestions();
