@@ -58,7 +58,7 @@ export class DataForm {
             
         }
 
-         if (this.data.ProductionOrder.ProductD365.ProductName != null) {
+         if (this.data.ProductionOrder && this.data.ProductionOrder.ProductD365.ProductName != null) {
                 this.oldMaterial = false
             }else{
                 this.oldMaterial = true
