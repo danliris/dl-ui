@@ -46,7 +46,7 @@ export class DataForm {
         this.data = this.context.data;
         this.error = this.context.error;
         this.data.Carts = this.data.Carts || [];
-
+        //this.oldMaterial = false
         if (this.data.ProductionOrder && this.data.ProductionOrder.Details && this.data.ProductionOrder.Details.length > 0) {
             this.productionOrderDetails = this.data.ProductionOrder.Details;
             this._mapProductionOrderDetail();
@@ -54,7 +54,15 @@ export class DataForm {
             if (this.data.countDoneStep == this.data.Instruction.Steps.length) {
                 this.options.disabledStepAdd = true;
             }
+
+            
         }
+
+         if (this.data.ProductionOrder.ProductD365.ProductName != null) {
+                this.oldMaterial = false
+            }else{
+                this.oldMaterial = true
+            }
 
         this.cancelCallback = this.context.cancelCallback;
         this.deleteCallback = this.context.deleteCallback;
@@ -83,6 +91,13 @@ export class DataForm {
             this.cartInfo.columns.splice(0, 0, { header: "", value: "reprocess" });
             this.options.reprocessStepsHide = true;
         }
+
+        console.log(this.oldMaterial);
+        //  if (this.data.ProductionOrder.ProductD365.ProductName != null) {
+        //     this.oldMaterial = false
+        // }else{
+        //     this.oldMaterial = true
+        // }
 
         //#region  old select
         /*
@@ -289,6 +304,14 @@ export class DataForm {
                     Unit: "MTR"
                 };
             }
+
+            if (this.data.ProductionOrder.ProductD365.ProductName != null) {
+                this.oldMaterial = false
+            }else{
+                this.oldMaterial = true
+            }
+
+            console.log(this.oldMaterial);
 
             this.service.getDurationEstimationByProcessType(this.data.ProductionOrder.ProcessType.Code)
                 .then((result) => {

@@ -12,10 +12,8 @@ export default class TextboxReact extends React.Component {
     }
 
     init(props) {
-        var initialValue = props.value || TextboxReact.defaultProps.value;
+        var initialValue = props.value == null ? TextboxReact.defaultProps.value : props.value;
         var placeholder = props.placeholder || TextboxReact.defaultProps.placeholder;
-        if (props.value != initialValue && props.onChange)
-            props.onChange(initialValue);
 
         var options = Object.assign({}, TextboxReact.defaultProps.options, props.options);
         this.setState({ value: initialValue, placeholder: placeholder, options: options });
@@ -60,7 +58,7 @@ export default class TextboxReact extends React.Component {
 }
 
 TextboxReact.propTypes = {
-    value: React.PropTypes.string,
+    value: React.PropTypes.oneOfType([React.PropTypes.string, React.PropTypes.number]),
     placeholder: React.PropTypes.string,
     options: React.PropTypes.shape({
         readOnly: React.PropTypes.bool,
