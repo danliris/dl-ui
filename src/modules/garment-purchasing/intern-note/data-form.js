@@ -1,5 +1,6 @@
 import { inject, bindable, BindingEngine, observable, computedFrom } from 'aurelia-framework'
 import { Service } from "./service";
+import FileHelper from '../../../utils/file-helper';
 var CurrencyLoader = require('../../../loader/garment-currencies-by-date-loader');
 var SupplierLoader = require('../../../loader/garment-supplier-loader');
 var moment = require('moment');
@@ -13,6 +14,8 @@ export class DataForm {
     @bindable currency;
     @bindable supplier;
     @bindable options = {};
+    previewWidth = 60;
+    previewHeight = 600;
 
     constructor(bindingEngine, element, service) {
         this.bindingEngine = bindingEngine;
@@ -72,7 +75,10 @@ export class DataForm {
         else
             return false
     }
-    
+     previewDocument(index) {
+        FileHelper.previewDocument(this, this.data.DocumentsFile, this.data.DocumentsFileName, index);
+    }
+
     currencyChanged(newValue, oldValue) {
         var selectedCurrency = newValue;
 
