@@ -26,6 +26,23 @@ export class View {
         this.supplier = this.data.supplier;
         this.data.isView = true;
 
+        // lampiran dari Invoice (preview saja)
+        this.data.DocumentsFile = [];
+        this.data.DocumentsFileName = [];
+        this.data.DocumentsInvoiceNo = [];
+        try {
+            const documents = (await this.service.getDocuments(id)) || [];
+            documents.forEach(invoice => {
+                (invoice.DocumentsFileName || []).forEach((name, i) => {
+                    this.data.DocumentsFile.push(invoice.DocumentsFile[i]);
+                    this.data.DocumentsFileName.push(name);
+                    this.data.DocumentsInvoiceNo.push(invoice.invoiceNo);
+                });
+            });
+        } catch (e) {
+            console.error("Gagal memuat file dokumen", e);
+        }
+
         if (!this.data.isEdit){
             this.hasEdit = false;
             this.hasDelete = false;

@@ -51,10 +51,82 @@
             read-only="true">
         </au-textbox>
 
+                <div class="row" if.bind="readOnly">
+            <div class="col-md-6">
+                <h4>File Dokumen</h4>
+                <table class="table table-hover table-bordered">
+                    <thead>
+                        <th class="col-md-4">Invoice</th>
+                        <th class="col-md-8">File</th>
+                    </thead>
+                    <tbody>
+                        <tr if.bind="!data.DocumentsFileName || data.DocumentsFileName.length < 1">
+                            <td colspan="2">Tidak ada file</td>
+                        </tr>
+                        <tr if.bind="data.DocumentsFileName" repeat.for="doc of data.DocumentsFileName">
+                            <td>${data.DocumentsInvoiceNo[$index]}</td>
+                            <td>
+                                <span>${doc}</span>
+                                <button type="button" class="btn btn-info" style="margin-left: 12px;"
+                                    click.delegate="previewDocument($index)">Preview</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <au-collection items.bind="data.items" show.bind="data.supplier.Id" options.bind="options" columns.bind="invoiceNoteItem.columns"
             errors.bind="error.items" read-only.bind="readOnly" add.bind="invoiceNoteItem.onAdd" view-model.ref="ItemsCollection"
             item-template="modules/garment-purchasing/intern-note/template/intern-note-item"
             footer-template = "modules/garment-purchasing/intern-note/template/intern-note-item-footer">
         </au-collection>
     </au-input-form>
+
+    <style>    
+        #pdfPreviewModal .modal-body {
+            padding: 0;
+        }
+        #pdfPreviewModal #excelTable {
+            display: none;
+            overflow: auto;
+            max-height: 600px;
+            padding: 10px;
+        }
+        #pdfPreviewModal #imagePreview {
+            display: none;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        #pdfPreviewModal .resize-handle {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 16px;
+            height: 16px;
+            cursor: nwse-resize;
+        }
+    </style>
+
+    <div class="modal fade" id="pdfPreviewModal" tabindex="-1" role="dialog" aria-labelledby="previewModalLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="previewModalLabel">Preview PDF</h4>
+                </div>
+                <div class="modal-body">
+                    <embed id="pdfEmbed" type="application/pdf" width="100%" height="600px" />
+                    <div id="excelTable"></div>
+                    <img id="imagePreview" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+                <div class="resize-handle"></div>
+            </div>
+        </div>
+    </div>
 </template>

@@ -39,6 +39,11 @@ export class Service extends RestService {
         return super.delete(endpoint, data);
     }
 
+    getDocuments(id) {
+        var endpoint = `${serviceUri}/${id}/documents`;
+        return super.get(endpoint);
+    }
+
     getPdfById(id) {
         var endpoint = `${serviceUri}/pdf/${id}`;
         return super.getPdf(endpoint);
