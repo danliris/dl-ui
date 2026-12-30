@@ -134,7 +134,8 @@ export class DataForm {
     async selectedProductionOrderChanged(n, o) {
         if (this.selectedProductionOrder) {
             this.data.ProductionOrder = this.selectedProductionOrder;
-            this.construction = `${this.selectedProductionOrder.Material.Name} / ${this.selectedProductionOrder.MaterialConstruction.Name} / ${this.selectedProductionOrder.MaterialWidth}`;
+            this.construction = this.selectedProductionOrder.ProductD365.ProductName != null? this.selectedProductionOrder.ProductD365.ProductName :  `${this.selectedProductionOrder.Material.Name} / ${this.selectedProductionOrder.MaterialConstruction.Name} / ${this.selectedProductionOrder.MaterialWidth}`;
+             
             // Ambil partial number
             try {
                 const result = await this.service.getPartial(this.data.ProductionOrder.Id);
